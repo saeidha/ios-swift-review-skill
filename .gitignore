@@ -1,0 +1,27 @@
+# macOS and editors
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# Build output
+/ios-swift-review.zip
+__pycache__/
+*.pyc
+
+# Secrets
+.env
+.env.*
+
+# Review data holds other people's code and names. It lives in ~/.local/share/ios-swift-review-data.
+comments.json
+findings.json
+candidates.json
+threads.json
+meta.json
+diff.patch
+files.txt
+decisions.jsonl
+runs/
+resources/
+denylist.txt
