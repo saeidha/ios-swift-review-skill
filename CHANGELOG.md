@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.1 - 2026-12-28
+
+- Files with a space or non-ASCII name are no longer skipped; deleted files and removed lines can be commented on.
+- `voice_lint.py` no longer rejects ordinary words for number, direction, and return.
+- `mechanical.py` finds more force unwraps, closure and type braces without a blank line, block and trailing comments, and checks every new name.
+- The same draft text in two files is drafted twice, not once; `sync.py` marks comments that the skill drafted.
+
 ## 0.10.0 - 2026-12-28
 
 - Reviews your own branch before merge: `collect.py --local`, a findings list, no GitLab needed.

@@ -4,7 +4,20 @@ import argparse
 import datetime
 import json
 
-from common import GitLab, data_dir, repo_root
+from common import GitLab, data_dir, drafted_log, line_place, repo_root
+
+
+def read_drafted():
+    log = drafted_log()
+    return [json.loads(line) for line in log.read_text().splitlines()] if log.exists() else []
+
+
+def written_by_skill(iid, position, notes, me, drafted):
+    """One flag per note: was this note of yours drafted by the skill (and so is not your voice)?"""
+    bodies = {d["body"].strip() for d in drafted if d["mr"] == iid}
+    places = {(d["file"], d["line"], d["old_line"]) for d in drafted if d["mr"] == iid}
+    return [n["author"]["id"] == me and (n["body"].strip() in bodies or (i == 0 and line_place(position) in places))
+            for i, n in enumerate(notes)]
 
 
 def main():
@@ -24,6 +37,7 @@ def main():
     iids = sorted({e["note"]["noteable_iid"] for e in events
                    if e.get("project_id") == project_id and e["note"]["noteable_type"] == "MergeRequest"})
     threads = {t["id"]: t for t in saved.get("threads", [])}
+    drafted = read_drafted()
     for iid in iids:
         mr_path = f"{gitlab.project}/merge_requests/{iid}"
         author = gitlab.call(mr_path)["author"]["id"]
@@ -32,11 +46,15 @@ def main():
             if not any(n["author"]["id"] == me for n in notes):
                 continue
             position = notes[0].get("position") or {}
+            by_skill = written_by_skill(iid, position, notes, me, drafted)
             threads[discussion["id"]] = {
-                "id": discussion["id"], "mr": iid, "review": author != me and notes[0]["author"]["id"] == me,
+                "id": discussion["id"], "mr": iid,
+                "review": author != me and notes[0]["author"]["id"] == me and not by_skill[0],
                 "created_at": notes[0]["created_at"], "file": position.get("new_path"),
-                "line": position.get("new_line"), "resolved": notes[0].get("resolved"),
-                "notes": [{"mine": n["author"]["id"] == me, "at": n["created_at"], "body": n["body"]} for n in notes]}
+                "line": position.get("new_line"), "old_line": position.get("old_line"),
+                "resolved": notes[0].get("resolved"),
+                "notes": [{"mine": n["author"]["id"] == me, "by_skill": skill, "at": n["created_at"], "body": n["body"]}
+                          for n, skill in zip(notes, by_skill)]}
 
     target.write_text(json.dumps({"synced_at": str(datetime.date.today() - datetime.timedelta(days=1)),
                                   "threads": list(threads.values())}, ensure_ascii=False, indent=1))

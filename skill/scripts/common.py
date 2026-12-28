@@ -10,6 +10,8 @@ from pathlib import Path
 DATA_DIR = Path(os.environ.get("IOS_SWIFT_REVIEW_DATA", Path.home() / ".local/share/ios-swift-review-data"))
 SECRET_PATHS = [":(exclude,glob)**/Secrets.xcconfig", ":(exclude,glob)**/.env*", ":(exclude,glob)**/*.p8",
                 ":(exclude,glob)**/*.p12", ":(exclude,glob)**/*.mobileprovision"]
+DIFF = ["-c", "core.quotepath=false", "diff", "--no-color", "--no-ext-diff", "-M", "--src-prefix=a/",
+        "--dst-prefix=b/"]
 
 
 def fail(message):
@@ -57,6 +59,16 @@ def repo_root(start="."):
     return Path(git(start, "rev-parse", "--show-toplevel").stdout.strip())
 
 
+def drafted_log():
+    return data_dir() / "drafted.jsonl"
+
+
+def line_place(position):
+    position = position or {}
+    new_line = position.get("new_line")
+    return position.get("new_path"), new_line, None if new_line else position.get("old_line")
+
+
 def data_dir():
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     DATA_DIR.chmod(0o700)
@@ -70,28 +82,40 @@ def load(run, name):
     return json.loads((Path(run) / name).read_text())
 
 
+def diff_path(header, prefix):
+    path = header[4:].split("\t")[0]
+    return path[len(prefix):] if path.startswith(prefix) else None
+
+
 def parse_diff(text):
-    """{new_path: {"old_path": str, "lines": {new_line: (old_line or None, text)}}} for lines shown in the diff."""
+    """{path: {"old_path": str, "lines": {new_line: (old_line or None, text)}, "removed": {old_line: text}}}
+    for the lines shown in the diff. A deleted file is listed under its old path."""
     files, current, old_path = {}, None, None
     old_line = new_line = 0
     for line in text.split("\n"):
         if line.startswith("diff --git "):
             current, old_path = None, None
         elif line.startswith("--- ") and current is None:
-            old_path = line[6:] if line.startswith("--- a/") else None
+            old_path = diff_path(line, "a/")
         elif line.startswith("+++ ") and current is None:
-            if line.startswith("+++ b/"):
-                path = line[6:]
-                current = files.setdefault(path, {"old_path": old_path or path, "lines": {}})
+            path = diff_path(line, "b/") or (old_path if line == "+++ /dev/null" else None)
+            if path:
+                current = files.setdefault(path, {"old_path": old_path or path, "lines": {}, "removed": {}})
         elif current is not None and line.startswith("@@"):
             old_line, new_line = map(int, re.match(r"@@ -(\d+)(?:,\d+)? \+(\d+)", line).groups())
         elif current is not None and line.startswith("+"):
             current["lines"][new_line] = (None, line[1:])
             new_line += 1
         elif current is not None and line.startswith("-"):
+            current["removed"][old_line] = line[1:]
             old_line += 1
         elif current is not None and line.startswith(" "):
             current["lines"][new_line] = (old_line, line[1:])
             old_line += 1
             new_line += 1
     return files
+
+
+def diff_has_line(info, finding):
+    side = "removed" if finding.get("side") == "old" else "lines"
+    return info is not None and finding["line"] in info[side]

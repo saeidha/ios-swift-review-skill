@@ -2,7 +2,7 @@
 name: ios-swift-review
 description: Reviews an iOS / Swift change the way Saeid does, either a colleague's merge request (comments in Saeid's own short Persian-English voice) or the user's own branch before it is merged (a findings list). Use when the user says "ریویو !123", "review MR 123", "review this merge request", "کامنت ریویو بنویس", "کارم رو قبل از مرج ریویو کن", "برنچ خودم رو ریویو کن", "review my branch before merge", or asks to check a review finding or to replay an old review. Not for writing the MR description or opening the MR, and not for a guide document that explains an MR.
 metadata:
-  version: "0.10.0"
+  version: "0.10.1"
 ---
 
 # iOS Swift Review
@@ -84,13 +84,13 @@ A cheaper model is enough, except for "unused" and "we already have this", which
 [{"id": 1, "file": "path/File.swift", "line": 42, "rule": 7, "severity": "normal", "body": "گارد رو ببریم اول تابع\nالان ویو اد میشه بعد return میکنیم", "why": "private note for the user: scenario and evidence"}]
 ```
 
-`severity` is `blocker`, `normal`, or `optional`. Then run `python3 "$SKILL_DIR/scripts/voice_lint.py" <run-folder>` and fix what it reports.
+`severity` is `blocker`, `normal`, or `optional`. `line` is a line of the new file; for a finding on a removed line, give the old line number and add `"side": "old"`. Then run `python3 "$SKILL_DIR/scripts/voice_lint.py" <run-folder>` and fix what it reports.
 
 ### 8. Show
 
 Give a numbered list, most serious first: location, the exact comment text, and one line of evidence. Below it, separately, **notes for you**: things from [references/extra-checks.md](references/extra-checks.md) and anything uncertain. These never become comments unless the user asks.
 
-The user picks, for example: "۱ و ۳، متن ۳ رو کوتاه کن، ۵ نه". Append one line per finding to `decisions.jsonl` in the data folder that `collect.py` printed: MR, rule, accepted / edited / rejected, and the reason if given.
+The user picks, for example: "۱ و ۳، متن ۳ رو کوتاه کن، ۵ نه". Append one line per finding to `decisions.jsonl` in the data folder that `collect.py` printed: MR (or branch), file, line, rule, the claim in one sentence, accepted / edited / rejected, and the reason if given. A rejected claim is recognised again by its file and claim.
 
 ### 9. Draft notes (only when asked)
 
@@ -122,4 +122,4 @@ Then wait. Change code only for the findings the user picks.
 
 - **"این حدسم رو چک کن"**: verify that one claim (step 4), say what you found with the location, and write the comment if it holds.
 - **Replay an old review** (to measure the skill): see [references/evaluation.md](references/evaluation.md).
-- **"قاعده‌ها رو به‌روز کن"**: run `python3 "$SKILL_DIR/scripts/sync.py"` to fetch the user's new comments, then propose rule or voice changes with the comments that support them. A new rule needs at least three comments on two MRs. The skill folder is published: write invented samples there, with no real comment text, MR number, type or function name, or product name. Real samples go only to `voice-samples.md` in the data folder. Change nothing without approval. Text that this skill wrote is not a voice sample.
+- **"قاعده‌ها رو به‌روز کن"**: run `python3 "$SKILL_DIR/scripts/sync.py"` to fetch the user's new comments, then propose rule or voice changes with the comments that support them. A new rule needs at least three comments on two MRs. The skill folder is published: write invented samples there, with no real comment text, MR number, type or function name, or product name. Real samples go only to `voice-samples.md` in the data folder. Change nothing without approval. Text that this skill wrote is not a voice sample: skip notes marked `by_skill`.

@@ -5,11 +5,14 @@ import re
 import sys
 from pathlib import Path
 
-from common import load, parse_diff
+from common import diff_has_line, load, parse_diff
 
+LETTER = "[\u0621-\u06cc]"
 TELLS = [("half-space", "\u200c"), ("em dash", "\u2014"), ("tanween", "[\u064b\u064c\u064d]"),
          ("bullet or heading", r"(?m)^\s*([-*•]|#{1,6})\s+"), ("severity label", r"(?i)\[(critical|major|minor)\]|^nit:"),
-         ("formal wording", "می ?باشد|لازم به ذکر|شایان ذکر|توصیه می|پیشنهاد می ?شود|گردد|جهت |شما"),
+         ("formal wording", "می ?باشد|لازم به ذکر|شایان ذکر|توصیه می|پیشنهاد می ?شود"
+                            f"|(?<!{LETTER})(?:می ?)?گردد|(?<!{LETTER})شما(?!{LETTER})"
+                            "|جهت (?:بررسی|رفع|حل|جلوگیری|اطلاع|استفاده|انجام|ایجاد|بهبود)"),
          ("decorative emoji", "[\U0001F300-\U0001FAFF\u2705\u274c]")]
 
 
@@ -25,8 +28,7 @@ def lint(findings, files):
             problems.append(f"{where}: {words} words is long")
         if f.get("rule") in (15, 20, 21, 26, 27) and words > 25:
             problems.append(f"{where}: a nit over 25 words")
-        info = files.get(f["file"])
-        if info is None or f["line"] not in info["lines"]:
+        if not diff_has_line(files.get(f["file"]), f):
             problems.append(f"{where}: {f['file']}:{f['line']} is not a line of the diff")
     if len(findings) > 15:
         problems.append(f"{len(findings)} comments, the limit is 15")

@@ -5,7 +5,7 @@ import json
 import re
 from pathlib import Path
 
-from common import SECRET_PATHS, GitLab, data_dir, fail, git, parse_diff, repo_root
+from common import DIFF, SECRET_PATHS, GitLab, data_dir, fail, git, parse_diff, repo_root
 
 COMPANIONS = {
     "swift-concurrency": r"\bTask\b|\bawait\b|\bactor\b|@MainActor|Sendable|DispatchQueue",
@@ -46,6 +46,7 @@ def merge_request_source(repo, iid, before):
             if notes:
                 position = notes[0].get("position") or {}
                 threads.append({"file": position.get("new_path"), "line": position.get("new_line"),
+                                "old_line": position.get("old_line"),
                                 "resolved": notes[0].get("resolved"),
                                 "notes": [{"by": n["author"]["username"], "body": n["body"]} for n in notes]})
 
@@ -107,7 +108,7 @@ def main():
         meta, threads, folder, summary = merge_request_source(repo, args.mr.lstrip("!"), args.before)
     base, head = meta["base_sha"], meta["head_sha"]
 
-    diff = git(repo, "diff", "--no-color", "--no-ext-diff", "-M", base, head, "--", ".", *SECRET_PATHS).stdout
+    diff = git(repo, *DIFF, base, head, "--", ".", *SECRET_PATHS).stdout
     run = data_dir() / "runs" / folder
     run.mkdir(parents=True, exist_ok=True)
 
@@ -118,7 +119,7 @@ def main():
 
     (run / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
     (run / "diff.patch").write_text(diff)
-    (run / "files.txt").write_text(git(repo, "diff", "--numstat", base, head, "--", ".", *SECRET_PATHS).stdout)
+    (run / "files.txt").write_text(git(repo, *DIFF, "--numstat", base, head, "--", ".", *SECRET_PATHS).stdout)
     (run / "threads.json").write_text(json.dumps(threads, ensure_ascii=False, indent=1))
 
     print(f"run folder: {run}")

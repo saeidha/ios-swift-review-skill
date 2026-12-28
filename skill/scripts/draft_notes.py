@@ -5,7 +5,36 @@ import hashlib
 import json
 from pathlib import Path
 
-from common import GitLab, fail, load, parse_diff
+from common import GitLab, diff_has_line, drafted_log, fail, line_place, load, parse_diff
+
+
+def comment_position(meta, info, finding):
+    position = {"position_type": "text", "base_sha": meta["base_sha"], "start_sha": meta["start_sha"],
+                "head_sha": meta["head_sha"], "old_path": info["old_path"], "new_path": finding["file"]}
+    if finding.get("side") == "old":
+        position["old_line"] = finding["line"]
+        return position
+    position["new_line"] = finding["line"]
+    old_line = info["lines"][finding["line"]][0]
+    if old_line is not None:
+        position["old_line"] = old_line
+    return position
+
+
+def comment_key(body, position):
+    return (body, *line_place(position))
+
+
+def shown_line(position):
+    path, new_line, old_line = line_place(position)
+    return f"{path}:{new_line}" if new_line else f"{path}:{old_line} (removed line)"
+
+
+def record_draft(iid, note):
+    path, new_line, old_line = line_place(note["position"])
+    with drafted_log().open("a") as log:
+        log.write(json.dumps({"mr": iid, "file": path, "line": new_line, "old_line": old_line, "body": note["note"]},
+                             ensure_ascii=False) + "\n")
 
 
 def main():
@@ -28,19 +57,13 @@ def main():
     for i in (int(x) for x in args.ids.split(",")):
         finding = findings.get(i) or fail(f"no finding {i}")
         info = files.get(finding["file"])
-        if info is None or finding["line"] not in info["lines"]:
+        if not diff_has_line(info, finding):
             fail(f"finding {i}: {finding['file']}:{finding['line']} is not a line of the diff")
-        old_line = info["lines"][finding["line"]][0]
-        position = {"position_type": "text", "base_sha": meta["base_sha"], "start_sha": meta["start_sha"],
-                    "head_sha": meta["head_sha"], "old_path": info["old_path"], "new_path": finding["file"],
-                    "new_line": finding["line"]}
-        if old_line is not None:
-            position["old_line"] = old_line
-        notes.append({"note": finding["body"], "position": position})
+        notes.append({"note": finding["body"], "position": comment_position(meta, info, finding)})
 
     code = hashlib.sha256(json.dumps(notes, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:8]
     for i, note in zip(args.ids.split(","), notes):
-        print(f"--- #{i} {note['position']['new_path']}:{note['position']['new_line']}\n{note['note']}\n")
+        print(f"--- #{i} {shown_line(note['position'])}\n{note['note']}\n")
     if not args.create:
         print(f"Dry run: {len(notes)} draft notes for !{meta['iid']}. Nothing was sent. Confirmation code: {code}")
         return
@@ -51,17 +74,19 @@ def main():
     mr_path = f"{gitlab.project}/merge_requests/{meta['iid']}"
     if gitlab.call(mr_path)["diff_refs"]["head_sha"] != meta["head_sha"]:
         fail("the MR changed since it was reviewed; collect it again")
-    existing = {(d.get("note"), (d.get("position") or {}).get("new_line")) for d in gitlab.pages(f"{mr_path}/draft_notes")}
+    existing = {comment_key(d.get("note"), d.get("position")) for d in gitlab.pages(f"{mr_path}/draft_notes")}
 
     created = 0
     for note in notes:
-        if (note["note"], note["position"]["new_line"]) in existing:
-            print("already drafted:", note["position"]["new_path"], note["position"]["new_line"])
+        if comment_key(note["note"], note["position"]) in existing:
+            print("already drafted:", shown_line(note["position"]))
             continue
         result = gitlab.call(f"{mr_path}/draft_notes", method="POST", body=note)
+        record_draft(meta["iid"], note)
         created += 1
-        if not (result.get("position") or {}).get("new_line"):
-            print("warning: not attached to its line:", note["position"]["new_path"], note["position"]["new_line"])
+        attached = result.get("position") or {}
+        if not (attached.get("new_line") or attached.get("old_line")):
+            print("warning: not attached to its line:", shown_line(note["position"]))
     print(f"Created {created} draft notes on !{meta['iid']}. Only you can see them until you press Submit in GitLab.")
 
 

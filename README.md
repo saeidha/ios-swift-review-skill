@@ -2,7 +2,7 @@
 
 Reviews an iOS / Swift merge request the way Saeid does and writes the comments in Saeid's voice, or reviews your own branch before it is merged. It is an Agent Skill for Claude Code and Antigravity (app, IDE, and the `agy` CLI).
 
-Current version: **0.10.0** ([changelog](CHANGELOG.md))
+Current version: **0.10.1** ([changelog](CHANGELOG.md))
 
 فارسی: [راهنما](skill/references/guide.fa.md) و [رفرنس همه‌ی اسکیل‌ها](skill/references/skills.fa.md)
 
@@ -59,7 +59,7 @@ Comments, run folders, and your accept / reject decisions are kept in `~/.local/
 
 1. Edit the files in `skill/references/`.
 2. Update `version` in `skill/SKILL.md` and in this README, and add an entry to `CHANGELOG.md`.
-3. Run `./package.sh`. It fails if a word from your private deny list is in the repository.
+3. Run `python3 -m unittest discover tests` and `./package.sh`. The second one fails if a word from your private deny list is in the repository.
 4. Commit, push, then push a tag with the same version:
 
    ```bash

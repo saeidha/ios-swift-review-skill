@@ -3,12 +3,13 @@
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 from common import git, load, parse_diff
 
 PATTERNS = [
-    ("force-unwrap", 8, r"(?<![=!<>])\b[\w\)\]]+!(?![=\w])"),
+    ("force-unwrap", 8, r"(?<=[\w)\]}])!(?!=)"),
     ("try-optional", 8, r"\btry\?"),
     ("crash", 8, r"\bfatalError\(|preconditionFailure|dispatchPrecondition"),
     ("delay", 6, r"Task\.sleep|asyncAfter|Thread\.sleep"),
@@ -19,7 +20,80 @@ PATTERNS = [
     ("static-var", 22, r"\bstatic var \w+[^{]*=|\bstatic var \w+ *: *[\w\[\]<>?. ]+$"),
     ("class-member", 22, r"^\s*class (func|var) "),
 ]
-DECLARATION = re.compile(r"\b(?:func|var|let|case|struct|class|enum|protocol) +([A-Za-z_]\w{3,})")
+DECLARATION = re.compile(r"\b(?:func|var|let|case|struct|class|enum|protocol) +(?!func\b|var\b)([A-Za-z_]\w{3,})")
+STRING = re.compile(r'"(\\.|[^"\\])*"')
+COMMENTED_CODE = r"//\s*(self\.|let |var |func |if |guard |return\b|\})"
+
+
+def split_comment(text, in_block):
+    """(the line without strings and comments, whether it has a comment, whether a block comment stays open)"""
+    code, rest, commented = "", STRING.sub('""', text), in_block
+    while rest:
+        if in_block:
+            _, closed, rest = rest.partition("*/")
+            in_block = not closed
+            continue
+        match = re.search(r"//|/\*", rest)
+        if not match:
+            return code + rest, commented, False
+        code += rest[:match.start()]
+        commented = True
+        if match.group() == "//":
+            break
+        rest, in_block = rest[match.end():], True
+    return code, commented, in_block
+
+
+def opens_block(code):
+    code = code.rstrip()
+    return code.endswith("{") or bool(re.search(r"\{[^{}]*\bin$", code))
+
+
+def scan_file(path, lines, add, declared):
+    in_block, last, codes, comment_lines = False, None, {}, set()
+    for n in sorted(lines):
+        old, text = lines[n]
+        stripped = text.strip()
+        if last is None or n != last + 1:
+            in_block = stripped.startswith("*")
+        last = n
+        code, commented, in_block = split_comment(text, in_block)
+        codes[n] = code
+        only_comment = commented and not code.strip()
+        if old is not None:
+            continue
+        previous = lines.get(n - 1, (None, None))[1]
+        if not stripped and previous is not None and not previous.strip():
+            add(path, n, "double-blank-line", 26, "")
+        if n - 1 in lines and lines[n - 1][0] is None and opens_block(codes[n - 1]) and stripped \
+                and not stripped.startswith("}"):
+            add(path, n, "no-blank-after-brace", 26, previous)
+        if commented and not stripped.startswith("// MARK:"):
+            if only_comment:
+                comment_lines.add(n)
+            if not (only_comment and n - 1 in comment_lines):
+                if re.match(COMMENTED_CODE, stripped):
+                    add(path, n, "commented-code", 16, text)
+                else:
+                    add(path, n, "comment", 15, text)
+        if only_comment:
+            continue
+        for kind, rule, pattern in PATTERNS:
+            if re.search(pattern, code) and not (kind == "force-unwrap" and "IBOutlet" in code) \
+                    and not (kind == "crash" and "init(coder:)" in text):
+                add(path, n, kind, rule, text)
+        if "override" not in code and "@objc" not in code:
+            for name in DECLARATION.findall(code):
+                declared.setdefault(name, (path, n, text))
+
+
+def name_uses(repo, sha, names, names_file):
+    if not names:
+        return Counter()
+    names_file.write_text("\n".join(names) + "\n")
+    found = git(repo, "grep", "-I", "-h", "-w", "-o", "-F", "-f", str(names_file.resolve()), sha, "--",
+                "*.swift", "*.xib", "*.storyboard", check=False).stdout
+    return Counter(found.split())
 
 
 def main():
@@ -33,37 +107,12 @@ def main():
         candidates.append({"file": path, "line": line, "kind": kind, "rule": rule, "text": text.strip()[:160]})
 
     for path, info in parse_diff((run / "diff.patch").read_text()).items():
-        if not path.endswith(".swift"):
-            continue
-        lines = info["lines"]
-        added = {n for n, (old, _) in lines.items() if old is None}
-        for n in sorted(added):
-            text = lines[n][1]
-            stripped = text.strip()
-            previous = lines.get(n - 1, (None, None))[1]
-            if stripped.startswith("//") and not stripped.startswith("// MARK:"):
-                kind = "commented-code" if re.match(r"//\s*(self\.|let |var |func |if |guard |return\b|\})", stripped) else "comment"
-                if not (n - 1 in added and previous and previous.strip().startswith("//")):
-                    add(path, n, kind, 16 if kind == "commented-code" else 15, text)
-                continue
-            code = re.sub(r'"(\\.|[^"\\])*"', '""', text)
-            for kind, rule, pattern in PATTERNS:
-                if re.search(pattern, code) and not (kind == "force-unwrap" and "IBOutlet" in code) \
-                        and not (kind == "crash" and "init(coder:)" in text):
-                    add(path, n, kind, rule, text)
-            if not stripped and previous is not None and not previous.strip():
-                add(path, n, "double-blank-line", 26, "")
-            if previous is not None and n - 1 in added and previous.rstrip().endswith("{") and stripped \
-                    and not stripped.startswith(("}", "case ")) and not re.search(r"\b(switch|struct|enum)\b", previous):
-                add(path, n, "no-blank-after-brace", 26, previous)
-            for name in DECLARATION.findall(code):
-                if "override" not in code and "@objc" not in code:
-                    declared.setdefault(name, (path, n, text))
+        if path.endswith(".swift"):
+            scan_file(path, info["lines"], add, declared)
 
-    for name, (path, n, text) in list(declared.items())[:200]:
-        hits = git(meta["repo"], "grep", "-I", "-w", "-o", name, meta["head_sha"], "--",
-                   "*.swift", "*.xib", "*.storyboard", check=False).stdout.splitlines()
-        if len(hits) == 1:
+    uses = name_uses(meta["repo"], meta["head_sha"], list(declared), run / "declared-names.txt")
+    for name, (path, n, text) in declared.items():
+        if uses[name] == 1:
             add(path, n, "maybe-unused", 16, text)
 
     (run / "candidates.json").write_text(json.dumps(candidates, ensure_ascii=False, indent=1))
