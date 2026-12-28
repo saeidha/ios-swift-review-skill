@@ -9,7 +9,7 @@ Measures the skill against what Saeid really wrote.
 
 | Measure | Target |
 |---|---|
-| serious issues found (rules 1 to 11) | 60% or more |
+| serious issues found (rules 1 to 11 and 29) | 60% or more |
 | findings the user accepts unchanged or lightly edited | 75% or more |
 | claims the code disproves | none among blockers, under 5% overall |
 | comments per review | 15 or fewer |

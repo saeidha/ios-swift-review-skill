@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.0 - 2026-12-28
+
+- Pass 1 traces what deleted or replaced code did to the new code.
+- Rule 29: repeated work must be worth repeating.
+- The check of a finding reads both closures before a capture list is called redundant.
+
 ## 0.10.1 - 2026-12-28
 
 - Files with a space or non-ASCII name are no longer skipped; deleted files and removed lines can be commented on.

@@ -2,7 +2,7 @@
 
 Ordered by importance. Severity: **blocker** (marked `***` or holds the review), **normal**, **optional**. Sample comments are invented to show tone; write new text for the code at hand.
 
-Pass 1 is rules 1 to 11. If something there is serious, do not spend comments on rules 20 to 27.
+Pass 1 is rules 1 to 11 and 29. If something there is serious, do not spend comments on rules 20 to 27.
 
 ## Group 1: architecture, state, behaviour
 
@@ -53,6 +53,12 @@ Severity: normal and short. Sample: «add weak self»
 **11. Cleanup on reuse and deinit.** Every new callback, observer, and timer is removed in `prepareForReuse`, `deinit`, or the end method.
 Before commenting: read the existing cleanup; `removeObserver(self)` may already cover it.
 Severity: normal; blocker if a cell shows old data. Sample: «توی reuse این observer رو برنمیداریم ؟»
+
+**29. Repeated work must be worth repeating.** On a path that runs often (state emission, scroll, cell display, location or map update, layout), do not rebuild expensive objects, redo unchanged work, or do heavy work on the main thread. Memory must not grow without a limit.
+Look for: a publisher without `removeDuplicates`; a full reload for one change; a formatter, converter or image created on each call; sorting, decoding or disk reads on main; a cache or array that only grows; an observer or map layer added again on each restart.
+Before commenting: find the caller and how often it runs. A one-time path is not a finding. If the frequency is unknown, ask.
+Severity: normal; blocker if memory grows without limit or the user would see it on every scroll or location update.
+Sample: «این formatter با هر سل دوباره ساخته میشه / یه بار بسازیم نگهش داریم»
 
 ## Group 2: simple, not duplicated, maintainable
 
