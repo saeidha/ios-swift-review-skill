@@ -2,7 +2,7 @@
 name: ios-swift-review
 description: Reviews an iOS / Swift change the way Saeid does, either a colleague's merge request (comments in Saeid's own short Persian-English voice) or the user's own branch before it is merged (a findings list). Use when the user says "ریویو !123", "review MR 123", "review this merge request", "کامنت ریویو بنویس", "کارم رو قبل از مرج ریویو کن", "برنچ خودم رو ریویو کن", "review my branch before merge", or asks to check a review finding or to replay an old review. Not for writing the MR description or opening the MR, and not for a guide document that explains an MR.
 metadata:
-  version: "0.13.0"
+  version: "0.14.0"
 ---
 
 # iOS Swift Review
@@ -63,6 +63,7 @@ With a Workflow tool, steps 3, 4, and 6 run as parallel agents. Without one, do 
 3. Run the Workflow tool with `scriptPath` set to the `review.js` that `plan.py` wrote; it needs no `args`. If the tool refuses the path, copy the file to the scratchpad and run the copy. Use the models the script names.
 4. Continue with the result:
    - `confirmed` findings are findings. So are `finder-only` ones: rules that no second agent checked.
+   - `preexisting` findings are on the target branch too. In an MR they go to your private notes (step 7); on your own branch list them under their own heading.
    - `changes` lists behaviour that differs on purpose. Show it as its own short list: the author may need to put it in the description or tell another team.
    - `style` holds rules 20 to 27 by rule. In an MR write at most one comment per file from it; on your own branch one line per rule with its places.
    - `unsure` and `unverified` are questions in an MR, and marked unconfirmed on your own branch.

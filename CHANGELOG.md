@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.0 - 2026-12-29
+
+- In a review with several agents, a problem with a concrete failure scenario is now always a finding. Before, many real bugs stayed in the notes, where nothing checks them.
+- Findings that the target branch already has are marked `preexisting` and listed apart.
+- Security and testing skills can raise findings, when there is a concrete failure or an exposed secret.
+
 ## 0.13.0 - 2026-12-29
 
 - A review with several agents now opens the security, testing and API design companion skills; 0.12.0 never did.

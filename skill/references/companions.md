@@ -8,7 +8,7 @@ Open one only when the diff touches its subject. `collect.py` prints the ones th
 | `uikit-expert` | `UIView`, `UIViewController`, cells, constraints | rules 4, 7, 11 |
 | `swiftui-expert-skill` | `import SwiftUI` | SwiftUI files only |
 | `swift-testing-expert` | `import Testing`, `@Test`, `#expect` | test files; findings go to the notes |
-| `swift-security-expert` | Keychain, tokens, keys, CryptoKit, biometrics | findings go to the notes unless a secret is exposed |
+| `swift-security-expert` | Keychain, tokens, keys, CryptoKit, biometrics | a concrete failure or an exposed secret is a finding; general advice goes to the notes |
 | `swift-api-design-guidelines-skill` | new public or shared types, protocols, function signatures | rules 22 and 23 |
 | `code-review` (mattpocock) | only when the user asks for a second pass («پاس دوم») | a general pass to compare against |
 
