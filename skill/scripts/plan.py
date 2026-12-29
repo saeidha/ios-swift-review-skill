@@ -6,16 +6,27 @@ import re
 from pathlib import Path
 
 from collect import COMPANIONS
-from common import fail, load, parse_diff
+from common import fail, git, load, parse_diff
+from moved import moved_changes, report
 
 REVIEWED = (".swift", ".strings", ".stringsdict", ".xcstrings", ".plist", ".xib", ".storyboard",
             ".entitlements", ".m", ".h")
 TEST_PATH = re.compile(r"(^|/)\w*(Tests|UITests)/|Tests?\.swift$")
-PASS_ONE_COMPANIONS = ("swift-concurrency", "uikit-expert", "swiftui-expert-skill")
+PASS_ONE_COMPANIONS = ("swift-concurrency", "uikit-expert", "swiftui-expert-skill", "swift-security-expert",
+                       "swift-testing-expert")
+PASS_TWO_COMPANIONS = ("swift-api-design-guidelines-skill",)
 STYLE_SKILLS = (".claude/skills/ios-swift-style/SKILL.md", ".gemini/config/skills/ios-swift-style/SKILL.md")
 PART_LIMIT = 1500
 SMALL_LIMIT = 400
 DESCRIPTION_LIMIT = 20000
+OUTLINE_OVER = 300
+MOVED_FROM = 50
+DECLARATION = re.compile(
+    r"^\s*(?:@\w+(?:\([^)]*\))?\s+)*"
+    r"(?:(?:public|private|internal|fileprivate|open|final|static|class|override|mutating|nonisolated|convenience|"
+    r"required|indirect)(?:\(set\))?\s+)*"
+    r"(?:func\b|init\b|deinit\b|subscript\b|class\b|struct\b|enum\b|extension\b|protocol\b|actor\b|"
+    r"var\s+\w+\s*:[^=]*\{)")
 ARGS_LINE = "const P = typeof args === 'string' ? JSON.parse(args) : args"
 
 
@@ -30,9 +41,12 @@ def diff_files(diff):
             path, info = next(iter(parsed.items()))
             added = [text for old, text in info["lines"].values() if old is None]
             removed = len(info["removed"])
+            old_path = info["old_path"]
         else:
             path, added, removed = section.split("\n", 1)[0].split(" b/", 1)[-1], [], 0
-        files.append({"path": path, "text": section, "added": len(added), "removed": removed,
+            old_path = path
+        deleted = "\ndeleted file mode" in section
+        files.append({"path": path, "old_path": old_path, "deleted": deleted, "text": section, "added": len(added), "removed": removed,
                       "added_text": "\n".join(added)})
     return files
 
@@ -78,6 +92,44 @@ def pack(files, limit):
     return parts
 
 
+def outline(text):
+    """"start-end: declaration" for every declaration, each range running to the next one."""
+    lines = text.splitlines()
+    found = [(number, line.strip().rstrip(" {")) for number, line in enumerate(lines, 1) if DECLARATION.match(line)]
+    ends = [number - 1 for number, _ in found[1:]] + [len(lines)]
+    return [f"{start}-{end}: {declaration}" for (start, declaration), end in zip(found, ends)]
+
+
+def old_outlines(repo, base, part, everything):
+    """The layout of the large base-commit files a reviewer of this part may open, so it can read ranges of them:
+    the part's own files, and any other file that lost enough lines to be where code moved from.
+    A file the part deletes is left out, its patch already holds all of it."""
+    moved_from = [file for file in everything if file not in part and file["removed"] >= MOVED_FROM]
+    blocks = []
+    for file in [f for f in part if not f["deleted"]] + moved_from:
+        if not file["old_path"].endswith(".swift"):
+            continue
+        text = git(repo, "show", f"{base}:{file['old_path']}", check=False).stdout
+        length = len(text.splitlines())
+        if length > OUTLINE_OVER:
+            blocks.append("\n".join([f"## {file['old_path']} ({length} lines)", *outline(text)]))
+    return "\n\n".join(blocks)
+
+
+def changed_moves(repo, base, head, files):
+    """Functions that moved between the Swift files of this change and were edited on the way."""
+    def texts(commit, paths):
+        return {path: git(repo, "show", f"{commit}:{path}", check=False).stdout for path in paths}
+
+    swift = [file for file in files if file["path"].endswith(".swift")]
+    return moved_changes(texts(base, [f["old_path"] for f in swift]),
+                         texts(head, [f["path"] for f in swift if not f["deleted"]]))
+
+
+def matching(companions, added_text):
+    return [name for name in companions if re.search(COMPANIONS[name], added_text)]
+
+
 def style_skill(home):
     for candidate in STYLE_SKILLS:
         if (home / candidate).exists():
@@ -89,7 +141,8 @@ def build(run, only=(), include_tests=False, limit=PART_LIMIT, style=None, deep=
     meta = load(run, "meta.json")
     candidates = load(run, "candidates.json")
     reviewed, not_reviewed = [], []
-    for file in diff_files((run / "diff.patch").read_text()):
+    changed = diff_files((run / "diff.patch").read_text())
+    for file in changed:
         reason = skip_reason(file, only, include_tests)
         if reason:
             not_reviewed.append({"file": file["path"], "reason": reason, "lines": file["added"] + file["removed"]})
@@ -101,6 +154,7 @@ def build(run, only=(), include_tests=False, limit=PART_LIMIT, style=None, deep=
     folder_of_parts = run / "parts"
     folder_of_parts.mkdir(exist_ok=True)
     parts = []
+    moves = changed_moves(meta["repo"], meta["base_sha"], meta["head_sha"], changed)
     for number, files in enumerate(pack(reviewed, limit), 1):
         paths = [f["path"] for f in files]
         patch = folder_of_parts / f"part-{number}.patch"
@@ -108,10 +162,19 @@ def build(run, only=(), include_tests=False, limit=PART_LIMIT, style=None, deep=
         patch.write_text("".join(f["text"] for f in files))
         listed.write_text(json.dumps([c for c in candidates if c["file"] in paths], ensure_ascii=False, indent=1))
         added_text = "\n".join(f["added_text"] for f in files)
+        layout = old_outlines(meta["repo"], meta["base_sha"], files, changed)
+        layout_file = folder_of_parts / f"part-{number}.outline.txt"
+        layout_file.write_text(layout)
+        held = set(paths) | {f["old_path"] for f in files}
+        moved = report([(one, other) for one, other in moves if one["path"] in held or other["path"] in held])
+        moved_file = folder_of_parts / f"part-{number}.moved.txt"
+        moved_file.write_text(moved)
         parts.append({"id": number, "files": paths, "added": sum(f["added"] for f in files),
                       "removed": sum(f["removed"] for f in files), "patch": str(patch), "candidates": str(listed),
-                      "companions": [name for name in PASS_ONE_COMPANIONS
-                                     if re.search(COMPANIONS[name], added_text)]})
+                      "outline": str(layout_file) if layout else None,
+                      "moved": str(moved_file) if moved else None,
+                      "companions": matching(PASS_ONE_COMPANIONS, added_text),
+                      "style_companions": matching(PASS_TWO_COMPANIONS, added_text)})
 
     skill_dir = Path(__file__).resolve().parent.parent
     return {"repo": meta["repo"], "run": str(run), "skill_dir": str(skill_dir),

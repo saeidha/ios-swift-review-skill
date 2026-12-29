@@ -11,6 +11,7 @@ sys.path.insert(0, str(SCRIPTS))
 
 import common  # noqa: E402
 import draft_notes  # noqa: E402
+import moved
 import plan  # noqa: E402
 import sync  # noqa: E402
 import voice_lint  # noqa: E402
@@ -117,7 +118,7 @@ class Plan(Repo):
         run = Path(self.folder.name) / "run"
         run.mkdir()
         (run / "diff.patch").write_text(self.last_diff())
-        (run / "meta.json").write_text(json.dumps({"repo": str(self.root), "base_sha": "b", "head_sha": "h",
+        (run / "meta.json").write_text(json.dumps({"repo": str(self.root), "base_sha": self.git("rev-parse", "HEAD~1").strip(), "head_sha": "h",
                                                    "local": True, "description": "change"}))
         (run / "candidates.json").write_text(json.dumps([{"file": "A/B/one.swift", "line": 1}]))
         return plan.build(run, style="style.md", **options)
@@ -141,6 +142,32 @@ class Plan(Repo):
         self.assertEqual(json.loads(Path(built["parts"][0]["candidates"]).read_text())[0]["file"], "A/B/one.swift")
         self.assertIn("C/D/two.swift", Path(built["parts"][1]["patch"]).read_text())
 
+    def test_every_matching_companion_reaches_an_agent(self):
+        built = self.build({"base.swift": "x\n"},
+                           {"App/a.swift": "public struct Token { let accessToken: String }\n"})
+
+        self.assertEqual(built["parts"][0]["companions"], ["swift-security-expert"])
+        self.assertEqual(built["parts"][0]["style_companions"], ["swift-api-design-guidelines-skill"])
+
+    def test_a_large_old_file_gets_an_outline_and_a_small_one_does_not(self):
+        large = "final class A {\n    func one() {\n" + "        _ = 1\n" * 300 + "    }\n    private var two: Int {\n        2\n    }\n}\n"
+        built = self.build({"App/large.swift": large, "App/small.swift": "let a = 1\n"},
+                           {"App/large.swift": large + "let b = 2\n", "App/small.swift": "let a = 2\n"})
+
+        layout = Path(built["parts"][0]["outline"]).read_text()
+
+        self.assertIn("2-303: func one()", layout)
+        self.assertIn("304-307: private var two: Int", layout)
+        self.assertNotIn("small.swift", layout)
+
+    def test_a_large_file_that_lost_code_is_outlined_for_a_part_that_does_not_hold_it(self):
+        large = "func one() {}\n" + "// filler\n" * 400
+        built = self.build({"Old/source.swift": large, "New/target.swift": "let a = 1\n"},
+                           {"Old/source.swift": large.replace("// filler\n", "", 60), "New/target.swift": "let a = 2\n"},
+                           only=["New/"])
+
+        self.assertIn("## Old/source.swift (401 lines)", Path(built["parts"][0]["outline"]).read_text())
+
     def test_workflow_script_carries_the_plan(self):
         built = self.build({"base.swift": "x\n"}, {"App/a.swift": "let a = 1\n"}, deep=True)
 
@@ -155,6 +182,56 @@ class Plan(Repo):
 
         self.assertEqual((built["parts"][0]["added"], built["parts"][0]["removed"]), (0, 1))
         self.assertEqual(built["not_reviewed"][0]["reason"], "outside --only")
+
+
+class Moved(unittest.TestCase):
+
+    UPDATE = """final class Client {
+    func update(id: String, completion: @escaping () -> Void) {
+        send("PATCH", "holds/\\(id)", completion: completion)
+    }
+}
+"""
+
+    def test_a_function_that_moved_and_changed_shows_the_differing_lines(self):
+        pairs = moved.moved_changes({"Client.swift": self.UPDATE},
+                                    {"Client.swift": "final class Client {\n}\n",
+                                     "Client+Holds.swift": self.UPDATE.replace("PATCH", "PUT")})
+
+        text = moved.report(pairs)
+
+        self.assertIn("Client.swift:2 (base) -> Client+Holds.swift:2 (head)", text)
+        self.assertIn('- send("PATCH"', text)
+        self.assertIn('+ send("PUT"', text)
+
+    def test_moved_as_it_was_or_edited_in_place_is_not_listed(self):
+        as_it_was = moved.moved_changes({"A.swift": self.UPDATE}, {"A.swift": "\n", "B.swift": self.UPDATE})
+        in_place = moved.moved_changes({"A.swift": self.UPDATE}, {"A.swift": self.UPDATE.replace("PATCH", "PUT")})
+
+        self.assertEqual((as_it_was, in_place), ([], []))
+
+    def test_a_body_that_moved_away_from_a_forwarding_function_is_found(self):
+        old = "func send(_ path: String) {\n    check(path)\n    log(path)\n    start(path)\n    cache.clear()\n}\n"
+        new = {"Client.swift": "func send(_ path: String) {\n    pipeline.send(path)\n}\n",
+               "Pipeline.swift": "func send(_ path: String) {\n    check(path)\n    log(path)\n    start(path)\n}\n"}
+
+        pairs = moved.moved_changes({"Client.swift": old}, new)
+
+        self.assertEqual([other["path"] for _, other in pairs], ["Pipeline.swift"])
+        self.assertIn("- cache.clear()", moved.report(pairs))
+
+    def test_a_rewritten_function_is_still_found_by_its_long_unique_name(self):
+        old = "func sendTravelReport() {\n    let a = header()\n    addSkin(a)\n    post(a)\n}\n"
+        new = "func sendTravelReport() {\n    client.upload(\n        form,\n        to: url,\n        retry: false)\n}\n"
+
+        pairs = moved.moved_changes({"Old.swift": old}, {"Old.swift": "\n", "New.swift": new})
+
+        self.assertIn("- addSkin(a)", moved.report(pairs))
+
+    def test_protocol_requirements_have_no_body(self):
+        text = "protocol Store {\n    func save()\n}\nstruct File {\n    func save() {\n        write()\n    }\n}\n"
+
+        self.assertEqual([f["line"] for f in moved.functions("a.swift", text)], [5])
 
 
 class VoiceLint(unittest.TestCase):

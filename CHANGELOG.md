@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.13.0 - 2026-12-29
+
+- A review with several agents now opens the security, testing and API design companion skills; 0.12.0 never did.
+- Functions that moved to another file and changed on the way are listed with the lines that differ, found by a script (`moved.py`).
+- The behaviour finder reads ranges of large old files, using an outline of them, instead of printing them whole.
+- A harder eval fixture: concurrency bugs, and behaviour lost while code moved out of a large file.
+
 ## 0.12.0 - 2026-12-29
 
 - A review can run with several agents: `plan.py` splits the diff without using a model, and `review_workflow.js` finds in parallel, then verifies each claim blind.

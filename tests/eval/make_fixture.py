@@ -390,23 +390,28 @@ def write(repo, files):
         git(repo, "add", name)
 
 
-def main():
-    if len(sys.argv) != 2:
-        sys.exit("usage: make_fixture.py <empty-folder>")
-    root = Path(sys.argv[1]).resolve()
+def create(root, base, head, message):
+    """A repository in <root>/app with `base` on develop and `head` on feature/shelf."""
     origin, app = root / "origin.git", root / "app"
     app.mkdir(parents=True)
     subprocess.run(["git", "init", "-q", "--bare", str(origin)], check=True)
     git(app, "init", "-q")
     git(app, "checkout", "-q", "-b", "develop")
-    write(app, BASE)
+    write(app, base)
     git(app, "commit", "-qm", "add book shelf")
     git(app, "remote", "add", "origin", str(origin))
     git(app, "push", "-q", "origin", "develop")
     git(app, "checkout", "-q", "-b", "feature/shelf")
-    write(app, HEAD)
-    git(app, "commit", "-qm", "simplify book service and add book detail screen")
-    print(app)
+    write(app, head)
+    git(app, "add", "-u")
+    git(app, "commit", "-qm", message)
+    return app
+
+
+def main():
+    if len(sys.argv) != 2:
+        sys.exit("usage: make_fixture.py <empty-folder>")
+    print(create(Path(sys.argv[1]).resolve(), BASE, HEAD, "simplify book service and add book detail screen"))
 
 
 if __name__ == "__main__":
