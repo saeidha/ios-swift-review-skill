@@ -2,7 +2,7 @@
 name: ios-swift-review
 description: Reviews an iOS / Swift change the way Saeid does, either a colleague's merge request (comments in Saeid's own short Persian-English voice) or the user's own branch before it is merged (a findings list). Use when the user says "ریویو !123", "review MR 123", "review this merge request", "کامنت ریویو بنویس", "کارم رو قبل از مرج ریویو کن", "برنچ خودم رو ریویو کن", "review my branch before merge", or asks to check a review finding or to replay an old review. Not for writing the MR description or opening the MR, and not for a guide document that explains an MR.
 metadata:
-  version: "0.11.0"
+  version: "0.12.0"
 ---
 
 # iOS Swift Review
@@ -53,6 +53,23 @@ python3 "$SKILL_DIR/scripts/mechanical.py" <run-folder>
 ```
 
 `candidates.json` lists places to look at. A candidate is not a finding.
+
+### Several agents
+
+With a Workflow tool, steps 3, 4, and 6 run as parallel agents. Without one, do those steps yourself as written below.
+
+1. `python3 "$SKILL_DIR/scripts/plan.py" <run-folder>` splits the diff into parts and prints the agent count and what is left out: test files, documents, project files. `--only <path>` limits the review; `--include-tests` reads tests too; `--deep` uses stronger models at about twice the cost, when the user asks for a deep review or the change touches auth, money, or data loss.
+2. For more than two parts, tell the user the part count and what is left out, and wait for a yes.
+3. Run the Workflow tool with `scriptPath` set to the `review.js` that `plan.py` wrote; it needs no `args`. If the tool refuses the path, copy the file to the scratchpad and run the copy. Use the models the script names.
+4. Continue with the result:
+   - `confirmed` findings are findings. So are `finder-only` ones: rules that no second agent checked.
+   - `changes` lists behaviour that differs on purpose. Show it as its own short list: the author may need to put it in the description or tell another team.
+   - `style` holds rules 20 to 27 by rule. In an MR write at most one comment per file from it; on your own branch one line per rule with its places.
+   - `unsure` and `unverified` are questions in an MR, and marked unconfirmed on your own branch.
+   - Merge findings that say the same thing at different lines.
+   - Report what was not reviewed: `not_reviewed`, `failed`, `lost_parts`, `unread`. A failed agent is not a clean result.
+   - If a confirmed blocker changes the structure of the change, show it first (step 5).
+   - Go to step 7.
 
 ### 3. Pass 1: architecture and behaviour (rules 1 to 11 and 29)
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.12.0 - 2026-12-29
+
+- A review can run with several agents: `plan.py` splits the diff without using a model, and `review_workflow.js` finds in parallel, then verifies each claim blind.
+- Style nits (rules 20 to 27) are grouped by rule, and test files are left out unless asked for.
+- Behaviour that differs on purpose is listed instead of silently dropped.
+- `--deep` switches both passes to stronger models.
+- `mechanical.py` finds unused names in seconds on a large change; before, it did not finish in minutes.
+- `tests/eval/` builds invented code with planted problems, to measure the skill after a change.
+
 ## 0.11.0 - 2026-12-28
 
 - Pass 1 traces what deleted or replaced code did to the new code.

@@ -87,13 +87,14 @@ def scan_file(path, lines, add, declared):
                 declared.setdefault(name, (path, n, text))
 
 
-def name_uses(repo, sha, names, names_file):
+def name_uses(repo, sha, names):
+    """How often each name appears at the commit. One linear pass: git grep with thousands of fixed names takes minutes."""
     if not names:
         return Counter()
-    names_file.write_text("\n".join(names) + "\n")
-    found = git(repo, "grep", "-I", "-h", "-w", "-o", "-F", "-f", str(names_file.resolve()), sha, "--",
+    words = git(repo, "grep", "-I", "-h", "-o", "-E", "[A-Za-z_][A-Za-z0-9_]{3,}", sha, "--",
                 "*.swift", "*.xib", "*.storyboard", check=False).stdout
-    return Counter(found.split())
+    wanted = set(names)
+    return Counter(word for word in words.split("\n") if word in wanted)
 
 
 def main():
@@ -110,7 +111,7 @@ def main():
         if path.endswith(".swift"):
             scan_file(path, info["lines"], add, declared)
 
-    uses = name_uses(meta["repo"], meta["head_sha"], list(declared), run / "declared-names.txt")
+    uses = name_uses(meta["repo"], meta["head_sha"], list(declared))
     for name, (path, n, text) in declared.items():
         if uses[name] == 1:
             add(path, n, "maybe-unused", 16, text)

@@ -11,6 +11,7 @@ sys.path.insert(0, str(SCRIPTS))
 
 import common  # noqa: E402
 import draft_notes  # noqa: E402
+import plan  # noqa: E402
 import sync  # noqa: E402
 import voice_lint  # noqa: E402
 
@@ -104,6 +105,56 @@ class Mechanical(Repo):
         found = self.candidates("".join(f"let name{i:04d} = 1\n" for i in range(250)))
 
         self.assertEqual(len(self.lines(found, "maybe-unused")), 250)
+
+
+class Plan(Repo):
+
+    def build(self, before, after, **options):
+        for name in (*before, *after):
+            (self.root / name).parent.mkdir(parents=True, exist_ok=True)
+        self.commit(before)
+        self.commit(after)
+        run = Path(self.folder.name) / "run"
+        run.mkdir()
+        (run / "diff.patch").write_text(self.last_diff())
+        (run / "meta.json").write_text(json.dumps({"repo": str(self.root), "base_sha": "b", "head_sha": "h",
+                                                   "local": True, "description": "change"}))
+        (run / "candidates.json").write_text(json.dumps([{"file": "A/B/one.swift", "line": 1}]))
+        return plan.build(run, style="style.md", **options)
+
+    def test_tests_and_other_files_are_listed_as_not_reviewed(self):
+        built = self.build({"base.swift": "x\n"},
+                           {"App/a.swift": "let a = 1\n", "AppTests/b.swift": "let b = 1\n", "NOTES.md": "n\n"})
+
+        self.assertEqual([p["files"] for p in built["parts"]], [["App/a.swift"]])
+        self.assertEqual({(i["file"], i["reason"]) for i in built["not_reviewed"]},
+                         {("AppTests/b.swift", "test file"), ("NOTES.md", "not a reviewed file type")})
+
+    def test_folders_stay_together_and_a_large_change_is_split(self):
+        files = {f"{folder}/{name}.swift": "let value = 1\n" * 5
+                 for folder in ("A/B", "C/D") for name in ("one", "two")}
+        built = self.build({"base.swift": "x\n"}, files, limit=12)
+
+        self.assertEqual([p["files"] for p in built["parts"]],
+                         [["A/B/one.swift", "A/B/two.swift"], ["C/D/one.swift", "C/D/two.swift"]])
+        self.assertEqual(built["tier"], "small")
+        self.assertEqual(json.loads(Path(built["parts"][0]["candidates"]).read_text())[0]["file"], "A/B/one.swift")
+        self.assertIn("C/D/two.swift", Path(built["parts"][1]["patch"]).read_text())
+
+    def test_workflow_script_carries_the_plan(self):
+        built = self.build({"base.swift": "x\n"}, {"App/a.swift": "let a = 1\n"}, deep=True)
+
+        script = plan.workflow_script(built)
+
+        self.assertNotIn(plan.ARGS_LINE, script)
+        self.assertIn('"deep": true', script)
+
+    def test_removed_lines_count_and_only_limits_the_paths(self):
+        built = self.build({"App/a.swift": "one\ntwo\n", "Lib/b.swift": "one\n"},
+                           {"App/a.swift": "one\n", "Lib/b.swift": "two\n"}, only=["App/"])
+
+        self.assertEqual((built["parts"][0]["added"], built["parts"][0]["removed"]), (0, 1))
+        self.assertEqual(built["not_reviewed"][0]["reason"], "outside --only")
 
 
 class VoiceLint(unittest.TestCase):
