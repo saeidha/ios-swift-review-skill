@@ -25,3 +25,7 @@ decisions.jsonl
 runs/
 resources/
 denylist.txt
+
+# Generated maps and pages
+graphify-out/
+.archify/

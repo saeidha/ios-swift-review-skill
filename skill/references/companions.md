@@ -10,6 +10,8 @@ Open one only when the diff touches its subject. `collect.py` prints the ones th
 | `swift-testing-expert` | `import Testing`, `@Test`, `#expect` | test files; findings go to the notes |
 | `swift-security-expert` | Keychain, tokens, keys, CryptoKit, biometrics | a concrete failure or an exposed secret is a finding; general advice goes to the notes |
 | `swift-api-design-guidelines-skill` | new public or shared types, protocols, function signatures | rules 22 and 23 |
+| `graphify` | `graphify-out/graph.json` exists | finding callers and dependencies; its answers are leads, not evidence |
+| `archify` | the user asks for a diagram or an explanation | [explain.md](explain.md) |
 | `code-review` (mattpocock) | only when the user asks for a second pass («پاس دوم») | a general pass to compare against |
 
 With a Skill tool, open the skill by name (a plugin skill may appear as `plugin:skill`). Without one, read `~/.gemini/config/skills/<name>/SKILL.md`.

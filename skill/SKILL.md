@@ -1,8 +1,8 @@
 ---
 name: ios-swift-review
-description: Reviews an iOS / Swift change the way Saeid does, either a colleague's merge request (comments in Saeid's own short Persian-English voice) or the user's own branch before it is merged (a findings list). Use when the user says "ریویو !123", "review MR 123", "review this merge request", "کامنت ریویو بنویس", "کارم رو قبل از مرج ریویو کن", "برنچ خودم رو ریویو کن", "review my branch before merge", or asks to check a review finding or to replay an old review. Not for writing the MR description or opening the MR, and not for a guide document that explains an MR.
+description: Reviews an iOS / Swift change the way Saeid does, either a colleague's merge request (comments in Saeid's own short Persian-English voice) or the user's own branch before it is merged (a findings list). Use when the user says "ریویو !123", "review MR 123", "review this merge request", "کامنت ریویو بنویس", "کارم رو قبل از مرج ریویو کن", "برنچ خودم رو ریویو کن", "review my branch before merge", or asks to check a review finding to replay an old review, or to explain a change with a diagram ("دیاگرام !123 رو بکش", "این MR رو توضیح بده"). Not for writing the MR description or opening the MR, and not for a guide document that explains an MR.
 metadata:
-  version: "0.14.0"
+  version: "0.15.0"
 ---
 
 # iOS Swift Review
@@ -78,6 +78,8 @@ Read the diff, then the callers, types, and protocols it touches. Use the strong
 
 **Removed behaviour.** Where the diff deletes or replaces code, read the old version with `git show <base_sha>:<path>` (`base_sha` is in `meta.json`). List what it did: branches, defaults, empty, zero, or one item, permission denied, failure midway, callback thread. Trace each to the new code. A behaviour with no equivalent is a finding under rule 4, unless the MR description says it was dropped on purpose. Done when every listed behaviour has a new location or a finding.
 
+**Code graph.** If `graphify-out/graph.json` exists in the app's repository, use `graphify explain "<Type>"` and `graphify path "<A>" "<B>"` to find callers and dependencies. The graph may be older than the change, so confirm every answer in the code. Do not build or update a graph unless the user asks: it writes into their working tree.
+
 For each finding record: file, line, rule number, what breaks and when, and the code you read. No scenario means it is a question or it is dropped. Problems outside the rules are welcome if they have a scenario.
 
 ### 4. Verify
@@ -141,5 +143,6 @@ Then wait. Change code only for the findings the user picks.
 ## Other requests
 
 - **"این حدسم رو چک کن"**: verify that one claim (step 4), say what you found with the location, and write the comment if it holds.
+- **Explain a change with a diagram** (only when asked): follow [references/explain.md](references/explain.md).
 - **Replay an old review** (to measure the skill): see [references/evaluation.md](references/evaluation.md).
 - **"قاعده‌ها رو به‌روز کن"**: run `python3 "$SKILL_DIR/scripts/sync.py"` to fetch the user's new comments, then propose rule or voice changes with the comments that support them. A new rule needs at least three comments on two MRs. The skill folder is published: write invented samples there, with no real comment text, MR number, type or function name, or product name. Real samples go only to `voice-samples.md` in the data folder. Change nothing without approval. Text that this skill wrote is not a voice sample: skip notes marked `by_skill`.

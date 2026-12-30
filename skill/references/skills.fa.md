@@ -44,6 +44,15 @@
 | [swift-api-design-guidelines-skill](https://github.com/Erikote04/Swift-API-Design-Guidelines-Agent-Skill) (Erikote04) | اسم تابع، label پارامتر، امضای public | `/swift-api-design-guidelines:swift-api-design-guidelines-skill` | «اسم این متدها طبق راهنمای اپله؟» |
 | [code-review](https://github.com/mattpocock/skills) (mattpocock) | پاس دوم عمومی، فقط وقتی بخوای | `/mattpocock-skills:code-review` | «تغییرات این برنچ رو از develop ریویو کن» |
 
+## ابزارهای فهمیدن کد
+
+| اسکیل | کی به درد می‌خوره | صدا زدن توی Claude | مثال |
+|---|---|---|---|
+| [graphify](https://github.com/Graphify-Labs/graphify) (Graphify-Labs) | پیدا کردن caller ها و وابستگی‌ها | `/graphify` | `graphify explain "AuthCoordinator"` |
+| [archify](https://github.com/tt-a1i/archify) (tt-a1i) | دیاگرام با توضیح هر گره | `/archify` | «دیاگرام !123 رو بکش» |
+
+گراف `graphify` رو خودت می‌سازی (`/graphify .` توی ریپوی اپ). ریویو گرافی نمی‌سازه و فقط اگه باشه ازش سرنخ می‌گیره.
+
 توی ریویو فقط دانش این‌ها استفاده می‌شه. برچسب شدت، قالب گزارش و لحنشون وارد کامنت‌ها نمی‌شه.
 
 ## اسکیل‌های دیگه‌ی روی سیستمت که ریویو استفاده نمی‌کنه

@@ -2,7 +2,7 @@
 
 Reviews an iOS / Swift merge request the way Saeid does and writes the comments in Saeid's voice, or reviews your own branch before it is merged. It is an Agent Skill for Claude Code and Antigravity (app, IDE, and the `agy` CLI).
 
-Current version: **0.14.0** ([changelog](CHANGELOG.md))
+Current version: **0.15.0** ([changelog](CHANGELOG.md))
 
 فارسی: [راهنما](skill/references/guide.fa.md) و [رفرنس همه‌ی اسکیل‌ها](skill/references/skills.fa.md)
 
@@ -35,6 +35,8 @@ The script also installs:
 | [uikit-expert](https://github.com/ivan-magda/uikit-expert-skill) | ivan-magda | UIKit lifecycle, cells, layout | `uikit-expert@uikit-expert-skill` |
 | [swift-security-expert](https://github.com/ivan-magda/swift-security-skill) | ivan-magda | keys, Keychain | `swift-security-expert@swift-security-skill` |
 | [swift-api-design-guidelines](https://github.com/Erikote04/Swift-API-Design-Guidelines-Agent-Skill) | Erikote04 | names and signatures | `swift-api-design-guidelines@swift-api-design-guidelines-skill` |
+| [archify](https://github.com/tt-a1i/archify) | tt-a1i | diagram with Persian explanations, when asked (needs Node 18+) | (skill, not a plugin) |
+| [graphify](https://github.com/Graphify-Labs/graphify) | Graphify-Labs | code graph, if the repository has one (needs `uv` or `pipx`) | (skill, not a plugin) |
 | [code-review](https://github.com/mattpocock/skills) | mattpocock | optional second pass | `mattpocock-skills@claude-plugins-official` |
 
 The companion skills are other people's projects and follow their default branch.
@@ -48,6 +50,8 @@ In the app's repository:
 ```
 
 or say «ریویو !123». For your own work, run it on the branch and say «کارم رو قبل از مرج ریویو کن»; you get a findings list, and GitLab is not needed.
+
+To understand a change, say «دیاگرام !123 رو بکش»: you get an `archify` page with at least 10 parts explained in Persian.
 
 The review is shown to you first. Nothing is sent to GitLab unless you ask; then only draft notes are created, and you press Submit.
 

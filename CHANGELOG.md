@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.15.0 - 2026-12-30
+
+- A change can be explained with an `archify` diagram, with at least 10 parts explained in Persian. `rtl.py` writes a right-to-left copy of the page.
+- A `graphify` graph, when the repository has one, helps find callers and dependencies.
+- `install.sh` also installs `archify` and `graphify`.
+
 ## 0.14.0 - 2026-12-29
 
 - In a review with several agents, a problem with a concrete failure scenario is now always a finding. Before, many real bugs stayed in the notes, where nothing checks them.

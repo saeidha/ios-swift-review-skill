@@ -17,6 +17,7 @@ COMPANION_DIR="$HOME/.local/share/ios-swift-review-companions"
 STYLE_INSTALL_URL="https://raw.githubusercontent.com/saeidha/ios-swift-style-skill/main/install.sh"
 CLAUDE_SKILLS="$HOME/.claude/skills"
 AGY_SKILLS="$HOME/.gemini/config/skills"
+AGENT_SKILLS="$HOME/.agents/skills"
 
 # skill name | GitHub repository | skill folder in it | Claude marketplace | Claude plugin
 COMPANIONS="
@@ -27,6 +28,7 @@ uikit-expert|ivan-magda/uikit-expert-skill|plugin/skills/uikit-expert|ivan-magda
 swift-security-expert|ivan-magda/swift-security-skill|swift-security-expert|ivan-magda/swift-security-skill|swift-security-expert@swift-security-skill
 swift-api-design-guidelines-skill|Erikote04/Swift-API-Design-Guidelines-Agent-Skill|swift-api-design-guidelines-skill|Erikote04/Swift-API-Design-Guidelines-Agent-Skill|swift-api-design-guidelines@swift-api-design-guidelines-skill
 code-review|mattpocock/skills|skills/engineering/code-review|anthropics/claude-plugins-official|mattpocock-skills@claude-plugins-official
+archify|tt-a1i/archify|archify||
 "
 
 FAILED=""
@@ -91,6 +93,64 @@ install_claude_companion() {
   fi
 }
 
+# For a companion with no Claude plugin. A copy in ~/.agents/skills is reused, so there is one version.
+install_claude_folder() {
+  local name="$1" repo="$2" folder="$3" target="$CLAUDE_SKILLS/$1"
+  if [ -e "$target" ]; then
+    echo "Claude Code: $name is already installed."
+  elif [ -f "$AGENT_SKILLS/$name/SKILL.md" ]; then
+    link_skill "$AGENT_SKILLS/$name" "$target"
+  elif clone_companion "$repo" "$folder"; then
+    link_skill "$COMPANION_DIR/${repo//\//__}/$folder" "$target"
+  fi
+}
+
+clone_companion() {
+  local repo="$1" folder="$2" clone="$COMPANION_DIR/${1//\//__}"
+  if [ -d "$clone/.git" ]; then
+    git -C "$clone" pull --quiet --ff-only </dev/null || warn "could not update $repo"
+  else
+    mkdir -p "$COMPANION_DIR"
+    git clone --quiet --depth 1 "https://github.com/$repo.git" "$clone" </dev/null || { warn "could not download $repo"; return 1; }
+  fi
+  [ -f "$clone/$folder/SKILL.md" ] || { warn "$repo has no SKILL.md in $folder any more"; return 1; }
+}
+
+# graphify is a Python tool that writes its own skill. `graphify install` also edits the global
+# CLAUDE.md, so it runs in an empty HOME and only the skill folder is copied out.
+install_graphify() {
+  local platform skills subdir temp
+  if ! command -v graphify >/dev/null 2>&1; then
+    if command -v uv >/dev/null 2>&1; then
+      uv tool install graphifyy </dev/null >/dev/null 2>&1 || true
+    elif command -v pipx >/dev/null 2>&1; then
+      pipx install graphifyy </dev/null >/dev/null 2>&1 || true
+    fi
+    PATH="$PATH:$HOME/.local/bin"
+    command -v graphify >/dev/null 2>&1 || { warn "graphify was not installed. Run: uv tool install graphifyy"; return 0; }
+  fi
+  while IFS='|' read -r platform skills subdir; do
+    if [ -e "$skills/graphify" ]; then
+      echo "graphify is already in $skills."
+    elif [ -f "$AGENT_SKILLS/graphify/SKILL.md" ]; then
+      link_skill "$AGENT_SKILLS/graphify" "$skills/graphify"
+    else
+      temp="$(mktemp -d)"
+      if (cd "$temp" && HOME="$temp" graphify install --platform "$platform" </dev/null >/dev/null 2>&1) && [ -d "$temp/$subdir" ]; then
+        mkdir -p "$skills"
+        cp -R "$temp/$subdir" "$skills/graphify"
+        echo "Installed graphify in $skills."
+      else
+        warn "could not add graphify to $skills. Run: graphify install --platform $platform"
+      fi
+      rm -rf "$temp"
+    fi
+  done <<EOF
+claude|$CLAUDE_SKILLS|.claude/skills/graphify
+antigravity|$AGY_SKILLS|.gemini/config/skills/graphify
+EOF
+}
+
 install_agy_companion() {
   local name="$1" repo="$2" folder="$3" clone target
   clone="$COMPANION_DIR/${repo//\//__}"
@@ -99,16 +159,12 @@ install_agy_companion() {
     echo "Antigravity: $name is already there, kept as it is."
     return
   fi
-  if [ -d "$clone/.git" ]; then
-    git -C "$clone" pull --quiet --ff-only </dev/null || warn "could not update $repo"
-  else
-    mkdir -p "$COMPANION_DIR"
-    git clone --quiet --depth 1 "https://github.com/$repo.git" "$clone" </dev/null || { warn "could not download $repo"; return 0; }
+  # The same copy Claude Code uses, so there is one version.
+  if [ -f "$AGENT_SKILLS/$name/SKILL.md" ]; then
+    link_skill "$AGENT_SKILLS/$name" "$target"
+    return
   fi
-  if [ ! -f "$clone/$folder/SKILL.md" ]; then
-    warn "$repo has no SKILL.md in $folder any more"
-    return 0
-  fi
+  clone_companion "$repo" "$folder" || return 0
   link_skill "$clone/$folder" "$target"
 }
 
@@ -135,9 +191,14 @@ main() {
   if [ "$companions" = 1 ]; then
     while IFS='|' read -r name repo folder marketplace plugin; do
       [ -n "$name" ] || continue
-      install_claude_companion "$name" "$marketplace" "$plugin"
+      if [ -n "$plugin" ]; then
+        install_claude_companion "$name" "$marketplace" "$plugin"
+      else
+        install_claude_folder "$name" "$repo" "$folder"
+      fi
       install_agy_companion "$name" "$repo" "$folder"
     done <<< "$COMPANIONS"
+    install_graphify
   fi
 
   command -v python3 >/dev/null 2>&1 || warn "python3 is missing; the review scripts need it"
