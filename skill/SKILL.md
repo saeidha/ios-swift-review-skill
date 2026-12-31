@@ -2,7 +2,10 @@
 name: ios-swift-review
 description: Reviews an iOS / Swift change the way Saeid does, either a colleague's merge request (short comments in Saeid's own voice) or the user's own branch before it is merged (a findings list). Use when the user says "ریویو !123", "review MR 123", "review this merge request", "کامنت ریویو بنویس", "کارم رو قبل از مرج ریویو کن", "برنچ خودم رو ریویو کن", "review my branch before merge", or asks to check a review finding to replay an old review, or to explain a change with a diagram ("دیاگرام !123 رو بکش", "این MR رو توضیح بده"). Answers in the language of the request. Not for writing the MR description or opening the MR, and not for a guide document that explains an MR.
 metadata:
-  version: "0.17.0"
+  version: "0.18.0"
+  author: "saeidha"
+  tags: [ios, code-review, gitlab, claude-code, antigravity]
+compatibility: Claude Code and Antigravity (app, IDE, and the agy CLI).
 ---
 
 # iOS Swift Review

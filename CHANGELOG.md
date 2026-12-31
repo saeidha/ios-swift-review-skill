@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.18.0 - 2026-12-31
+
+- `SKILL.md` names an author, tags, and the tools it works with (Claude Code and Antigravity).
+
 ## 0.17.0 - 2026-12-31
 
 - Comments and findings are written in the language of the request, in the same voice. Persian is no longer forced.

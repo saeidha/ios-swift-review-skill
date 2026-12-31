@@ -15,7 +15,7 @@
 
 Reviews an iOS / Swift merge request the way Saeid does and writes the comments in Saeid's voice, or reviews your own branch before it is merged. It is an Agent Skill for Claude Code and Antigravity (app, IDE, and the `agy` CLI).
 
-Current version: **0.17.0** ([changelog](CHANGELOG.md))
+Current version: **0.18.0** ([changelog](CHANGELOG.md))
 
 Persian guide: [guide.fa.md](skill/references/guide.fa.md)
 
