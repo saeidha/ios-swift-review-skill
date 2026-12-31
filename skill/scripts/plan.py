@@ -137,7 +137,7 @@ def style_skill(home):
     fail("the ios-swift-style skill is not installed; run install.sh")
 
 
-def build(run, only=(), include_tests=False, limit=PART_LIMIT, style=None, deep=False):
+def build(run, only=(), include_tests=False, limit=PART_LIMIT, style=None, deep=False, lite=False):
     meta = load(run, "meta.json")
     candidates = load(run, "candidates.json")
     reviewed, not_reviewed = [], []
@@ -180,7 +180,7 @@ def build(run, only=(), include_tests=False, limit=PART_LIMIT, style=None, deep=
     return {"repo": meta["repo"], "run": str(run), "skill_dir": str(skill_dir),
             "style_skill": style or style_skill(Path.home()), "base_sha": meta["base_sha"],
             "head_sha": meta["head_sha"], "mode": "own" if meta.get("local") else "mr",
-            "description": (meta.get("description") or "")[:DESCRIPTION_LIMIT], "deep": deep,
+            "description": (meta.get("description") or "")[:DESCRIPTION_LIMIT], "deep": deep, "lite": lite,
             "tier": "small" if size(reviewed) <= SMALL_LIMIT else "split",
             "parts": parts, "not_reviewed": not_reviewed}
 
@@ -199,15 +199,17 @@ def main():
     parser.add_argument("--only", action="append", default=[], help="review only paths that start with this")
     parser.add_argument("--include-tests", action="store_true", help="review test files line by line too")
     parser.add_argument("--limit", type=int, default=PART_LIMIT, help="changed lines in one part")
-    parser.add_argument("--deep", action="store_true", help="stronger models for both passes, about twice the cost")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--deep", action="store_true", help="stronger models for both passes, about twice the cost")
+    mode.add_argument("--lite", action="store_true", help="one finder for each part: fewer tokens, fewer bugs found")
     args = parser.parse_args()
 
     run = args.run.resolve()
-    plan = build(run, args.only, args.include_tests, args.limit, deep=args.deep)
+    plan = build(run, args.only, args.include_tests, args.limit, deep=args.deep, lite=args.lite)
     (run / "plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=1))
     (run / "review.js").write_text(workflow_script(plan))
 
-    finders = len(plan["parts"]) * (1 if plan["tier"] == "small" else 2)
+    finders = len(plan["parts"]) * (1 if plan["tier"] == "small" or plan["lite"] else 2)
     print(f"workflow script: {run / 'review.js'}")
     print(f"tier {plan['tier']}, {len(plan['parts'])} parts, {finders} finders and about {len(plan['parts'])} to "
           f"{2 * len(plan['parts'])} verifiers")

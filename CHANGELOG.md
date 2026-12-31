@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.0 - 2026-12-31
+
+- `--lite` reviews with fewer tokens: one Sonnet finder for each part, a Haiku verifier, no companion skills. It finds fewer bugs.
+
 ## 0.19.0 - 2026-12-31
 
 - GitHub pull requests can be reviewed like merge requests ("review PR 12"). Draft comments become one pending review. Replay and learning from old comments stay GitLab only.

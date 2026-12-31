@@ -1,45 +1,83 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="840" height="392" viewBox="0 0 840 392" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" role="img" aria-label="Benchmark: default finds 24 of 52 bugs in 7m 44s for $7.55; deep finds 31 of 52 in 5m 37s for $13.35">
-<rect x="0.5" y="0.5" width="839" height="391" rx="12" fill="#191919" stroke="#333333"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="520" viewBox="0 0 840 520" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" role="img" aria-label="Benchmark of lite, default and deep modes. The numbers are in the table below.">
+<rect x="0.5" y="0.5" width="839" height="519" rx="12" fill="#191919" stroke="#333333"/>
 <text x="28" y="38" fill="#efefef" font-size="18" font-weight="700" text-anchor="start">ios-swift-review benchmark</text>
-<text x="28" y="60" fill="#9c9c9c" font-size="13" font-weight="400" text-anchor="start">One private iOS branch · 117 files · v0.16.0 · one run per mode</text>
-<rect x="660" y="28" width="12" height="12" rx="3" fill="#338ced"/>
-<text x="678" y="39" fill="#efefef" font-size="13" font-weight="400" text-anchor="start">default</text>
-<rect x="752" y="28" width="12" height="12" rx="3" fill="#e76624"/>
-<text x="770" y="39" fill="#efefef" font-size="13" font-weight="400" text-anchor="start">deep</text>
+<text x="28" y="60" fill="#9c9c9c" font-size="13" font-weight="400" text-anchor="start">One private iOS branch · 117 files · one run per mode</text>
+<rect x="562" y="28" width="12" height="12" rx="3" fill="#3fb950"/>
+<text x="580" y="39" fill="#efefef" font-size="13" font-weight="400" text-anchor="start">lite</text>
+<rect x="654" y="28" width="12" height="12" rx="3" fill="#338ced"/>
+<text x="672" y="39" fill="#efefef" font-size="13" font-weight="400" text-anchor="start">default</text>
+<rect x="746" y="28" width="12" height="12" rx="3" fill="#e76624"/>
+<text x="764" y="39" fill="#efefef" font-size="13" font-weight="400" text-anchor="start">deep</text>
 <line x1="28" x2="404" y1="84" y2="84" stroke="#333333"/>
 <text x="28" y="112" fill="#efefef" font-size="14" font-weight="600" text-anchor="start">Confirmed bugs found</text>
 <text x="28" y="131" fill="#9c9c9c" font-size="12" font-weight="400" text-anchor="start">of 52 known · higher is better</text>
-<rect x="28" y="148" width="290" height="18" rx="4" fill="#262626"/>
-<path d="M28 148h129.8q4 0 4 4v10q0 4-4 4h-129.8z" fill="#338ced"/>
-<text x="328" y="162" fill="#efefef" font-size="13" font-weight="600" text-anchor="start">24 · 46%</text>
-<rect x="28" y="176" width="290" height="18" rx="4" fill="#262626"/>
-<path d="M28 176h168.9q4 0 4 4v10q0 4-4 4h-168.9z" fill="#e76624"/>
-<text x="328" y="190" fill="#efefef" font-size="13" font-weight="600" text-anchor="start">31 · 60%</text>
+<rect x="28" y="144" width="290" height="16" rx="4" fill="#262626"/>
+<path d="M28 144h93.5q4 0 4 4v8q0 4-4 4h-90.0z" fill="#3fb950"/>
+<text x="328" y="157" fill="#efefef" font-size="13" font-weight="600" text-anchor="start">17 · 33%</text>
+<rect x="28" y="168" width="290" height="16" rx="4" fill="#262626"/>
+<path d="M28 168h132.0q4 0 4 4v8q0 4-4 4h-127.1z" fill="#338ced"/>
+<text x="328" y="181" fill="#efefef" font-size="13" font-weight="600" text-anchor="start">24 · 46%</text>
+<rect x="28" y="192" width="290" height="16" rx="4" fill="#262626"/>
+<path d="M28 192h170.5q4 0 4 4v8q0 4-4 4h-164.2z" fill="#e76624"/>
+<text x="328" y="205" fill="#efefef" font-size="13" font-weight="600" text-anchor="start">31 · 60%</text>
 <line x1="436" x2="812" y1="84" y2="84" stroke="#333333"/>
 <text x="436" y="112" fill="#efefef" font-size="14" font-weight="600" text-anchor="start">High-impact bugs found</text>
 <text x="436" y="131" fill="#9c9c9c" font-size="12" font-weight="400" text-anchor="start">of 10 · higher is better</text>
-<rect x="436" y="148" width="290" height="18" rx="4" fill="#262626"/>
-<path d="M436 148h199.0q4 0 4 4v10q0 4-4 4h-199.0z" fill="#338ced"/>
-<text x="736" y="162" fill="#efefef" font-size="13" font-weight="600" text-anchor="start">7</text>
-<rect x="436" y="176" width="290" height="18" rx="4" fill="#262626"/>
-<path d="M436 176h257.0q4 0 4 4v10q0 4-4 4h-257.0z" fill="#e76624"/>
-<text x="736" y="190" fill="#efefef" font-size="13" font-weight="600" text-anchor="start">9</text>
-<line x1="28" x2="404" y1="232" y2="232" stroke="#333333"/>
-<text x="28" y="260" fill="#efefef" font-size="14" font-weight="600" text-anchor="start">Workflow time</text>
-<text x="28" y="279" fill="#9c9c9c" font-size="12" font-weight="400" text-anchor="start">lower is better</text>
-<rect x="28" y="296" width="290" height="18" rx="4" fill="#262626"/>
-<path d="M28 296h286.0q4 0 4 4v10q0 4-4 4h-286.0z" fill="#338ced"/>
-<text x="328" y="310" fill="#efefef" font-size="13" font-weight="600" text-anchor="start">7m 44s</text>
-<rect x="28" y="324" width="290" height="18" rx="4" fill="#262626"/>
-<path d="M28 324h206.6q4 0 4 4v10q0 4-4 4h-206.6z" fill="#e76624"/>
-<text x="328" y="338" fill="#efefef" font-size="13" font-weight="600" text-anchor="start">5m 37s</text>
-<line x1="436" x2="812" y1="232" y2="232" stroke="#333333"/>
-<text x="436" y="260" fill="#efefef" font-size="14" font-weight="600" text-anchor="start">Estimated cost</text>
-<text x="436" y="279" fill="#9c9c9c" font-size="12" font-weight="400" text-anchor="start">list prices · lower is better</text>
-<rect x="436" y="296" width="290" height="18" rx="4" fill="#262626"/>
-<path d="M436 296h160.0q4 0 4 4v10q0 4-4 4h-160.0z" fill="#338ced"/>
-<text x="736" y="310" fill="#efefef" font-size="13" font-weight="600" text-anchor="start">$7.55</text>
-<rect x="436" y="324" width="290" height="18" rx="4" fill="#262626"/>
-<path d="M436 324h286.0q4 0 4 4v10q0 4-4 4h-286.0z" fill="#e76624"/>
-<text x="736" y="338" fill="#efefef" font-size="13" font-weight="600" text-anchor="start">$13.35</text>
+<rect x="436" y="144" width="290" height="16" rx="4" fill="#262626"/>
+<path d="M436 144h143.0q4 0 4 4v8q0 4-4 4h-130.0z" fill="#3fb950"/>
+<text x="736" y="157" fill="#efefef" font-size="13" font-weight="600" text-anchor="start">5</text>
+<rect x="436" y="168" width="290" height="16" rx="4" fill="#262626"/>
+<path d="M436 168h200.2q4 0 4 4v8q0 4-4 4h-182.0z" fill="#338ced"/>
+<text x="736" y="181" fill="#efefef" font-size="13" font-weight="600" text-anchor="start">7</text>
+<rect x="436" y="192" width="290" height="16" rx="4" fill="#262626"/>
+<path d="M436 192h257.4q4 0 4 4v8q0 4-4 4h-234.0z" fill="#e76624"/>
+<text x="736" y="205" fill="#efefef" font-size="13" font-weight="600" text-anchor="start">9</text>
+<line x1="28" x2="404" y1="228" y2="228" stroke="#333333"/>
+<text x="28" y="256" fill="#efefef" font-size="14" font-weight="600" text-anchor="start">Tokens</text>
+<text x="28" y="275" fill="#9c9c9c" font-size="12" font-weight="400" text-anchor="start">lower is better</text>
+<rect x="28" y="288" width="290" height="16" rx="4" fill="#262626"/>
+<path d="M28 288h169.3q4 0 4 4v8q0 4-4 4h-169.3z" fill="#3fb950"/>
+<text x="328" y="301" fill="#efefef" font-size="13" font-weight="600" text-anchor="start">1.45M</text>
+<rect x="28" y="312" width="290" height="16" rx="4" fill="#262626"/>
+<path d="M28 312h286.0q4 0 4 4v8q0 4-4 4h-286.0z" fill="#338ced"/>
+<text x="328" y="325" fill="#efefef" font-size="13" font-weight="600" text-anchor="start">2.45M</text>
+<rect x="28" y="336" width="290" height="16" rx="4" fill="#262626"/>
+<path d="M28 336h281.3q4 0 4 4v8q0 4-4 4h-281.3z" fill="#e76624"/>
+<text x="328" y="349" fill="#efefef" font-size="13" font-weight="600" text-anchor="start">2.41M</text>
+<line x1="436" x2="812" y1="228" y2="228" stroke="#333333"/>
+<text x="436" y="256" fill="#efefef" font-size="14" font-weight="600" text-anchor="start">Workflow time</text>
+<text x="436" y="275" fill="#9c9c9c" font-size="12" font-weight="400" text-anchor="start">lower is better</text>
+<rect x="436" y="288" width="290" height="16" rx="4" fill="#262626"/>
+<path d="M436 288h165.8q4 0 4 4v8q0 4-4 4h-165.8z" fill="#3fb950"/>
+<text x="736" y="301" fill="#efefef" font-size="13" font-weight="600" text-anchor="start">4m 29s</text>
+<rect x="436" y="312" width="290" height="16" rx="4" fill="#262626"/>
+<path d="M436 312h286.0q4 0 4 4v8q0 4-4 4h-286.0z" fill="#338ced"/>
+<text x="736" y="325" fill="#efefef" font-size="13" font-weight="600" text-anchor="start">7m 44s</text>
+<rect x="436" y="336" width="290" height="16" rx="4" fill="#262626"/>
+<path d="M436 336h207.7q4 0 4 4v8q0 4-4 4h-207.7z" fill="#e76624"/>
+<text x="736" y="349" fill="#efefef" font-size="13" font-weight="600" text-anchor="start">5m 37s</text>
+<line x1="28" x2="404" y1="372" y2="372" stroke="#333333"/>
+<text x="28" y="400" fill="#efefef" font-size="14" font-weight="600" text-anchor="start">Estimated cost</text>
+<text x="28" y="419" fill="#9c9c9c" font-size="12" font-weight="400" text-anchor="start">list prices · lower is better</text>
+<rect x="28" y="432" width="290" height="16" rx="4" fill="#262626"/>
+<path d="M28 432h101.8q4 0 4 4v8q0 4-4 4h-101.8z" fill="#3fb950"/>
+<text x="328" y="445" fill="#efefef" font-size="13" font-weight="600" text-anchor="start">$4.75</text>
+<rect x="28" y="456" width="290" height="16" rx="4" fill="#262626"/>
+<path d="M28 456h161.7q4 0 4 4v8q0 4-4 4h-161.7z" fill="#338ced"/>
+<text x="328" y="469" fill="#efefef" font-size="13" font-weight="600" text-anchor="start">$7.55</text>
+<rect x="28" y="480" width="290" height="16" rx="4" fill="#262626"/>
+<path d="M28 480h286.0q4 0 4 4v8q0 4-4 4h-286.0z" fill="#e76624"/>
+<text x="328" y="493" fill="#efefef" font-size="13" font-weight="600" text-anchor="start">$13.35</text>
+<line x1="436" x2="812" y1="372" y2="372" stroke="#333333"/>
+<text x="436" y="400" fill="#efefef" font-size="14" font-weight="600" text-anchor="start">Cost per confirmed bug</text>
+<text x="436" y="419" fill="#9c9c9c" font-size="12" font-weight="400" text-anchor="start">list prices · lower is better</text>
+<rect x="436" y="432" width="290" height="16" rx="4" fill="#262626"/>
+<path d="M436 432h186.2q4 0 4 4v8q0 4-4 4h-186.2z" fill="#3fb950"/>
+<text x="736" y="445" fill="#efefef" font-size="13" font-weight="600" text-anchor="start">$0.28</text>
+<rect x="436" y="456" width="290" height="16" rx="4" fill="#262626"/>
+<path d="M436 456h206.2q4 0 4 4v8q0 4-4 4h-206.2z" fill="#338ced"/>
+<text x="736" y="469" fill="#efefef" font-size="13" font-weight="600" text-anchor="start">$0.31</text>
+<rect x="436" y="480" width="290" height="16" rx="4" fill="#262626"/>
+<path d="M436 480h286.0q4 0 4 4v8q0 4-4 4h-286.0z" fill="#e76624"/>
+<text x="736" y="493" fill="#efefef" font-size="13" font-weight="600" text-anchor="start">$0.43</text>
 </svg>

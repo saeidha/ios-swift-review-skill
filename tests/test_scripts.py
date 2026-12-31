@@ -177,6 +177,11 @@ class Plan(Repo):
         self.assertNotIn(plan.ARGS_LINE, script)
         self.assertIn('"deep": true', script)
 
+    def test_lite_reaches_the_workflow_script(self):
+        built = self.build({"base.swift": "x\n"}, {"App/a.swift": "let a = 1\n"}, lite=True)
+
+        self.assertIn('"lite": true', plan.workflow_script(built))
+
     def test_removed_lines_count_and_only_limits_the_paths(self):
         built = self.build({"App/a.swift": "one\ntwo\n", "Lib/b.swift": "one\n"},
                            {"App/a.swift": "one\n", "Lib/b.swift": "two\n"}, only=["App/"])

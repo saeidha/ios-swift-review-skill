@@ -16,7 +16,7 @@
 
 Reviews an iOS / Swift pull request (GitHub) or merge request (GitLab) the way Saeid does and writes the comments in Saeid's voice, or reviews your own branch before it is merged. It is an Agent Skill for Claude Code and Antigravity (app, IDE, and the `agy` CLI).
 
-Current version: **0.19.0** ([changelog](CHANGELOG.md))
+Current version: **0.20.0** ([changelog](CHANGELOG.md))
 
 Persian guide: [guide.fa.md](skill/references/guide.fa.md)
 
@@ -27,36 +27,47 @@ Persian guide: [guide.fa.md](skill/references/guide.fa.md)
   <img alt="Review steps: scripts collect and split the diff, a behaviour finder and a cleanup finder run with their companion skills, claims are verified blind, comments are written, you pick, and draft comments are created on GitHub or GitLab only if you ask." src="assets/flow-light.svg" width="840">
 </picture>
 
-With a Workflow tool the finders and verifiers run as parallel agents; without one, the same steps run one after another. `default` and `--deep` differ in the models used.
+With a Workflow tool the finders and verifiers run as parallel agents; without one, the same steps run one after another. There are three [modes](#modes).
+
+## Modes
+
+| Mode | Use it when | Command | Say |
+|---|---|---|---|
+| `lite` | you are short of tokens | `/ios-swift-review !123 --lite` | "light review of MR 123" |
+| `default` | most reviews | `/ios-swift-review !123` | "review MR 123" |
+| `deep` | the change touches auth, money or data loss | `/ios-swift-review !123 --deep` | "deep review of MR 123" |
+
+The same works with a GitHub pull request (`#12`) and with your own branch. `lite` uses one finder for each part of the diff and no companion skills, so it misses more. The modes apply where the agent has a Workflow tool.
 
 ## Benchmark
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/benchmark-dark.svg">
-  <img alt="Benchmark chart: default mode against deep mode. The numbers are in the table below." src="assets/benchmark-light.svg" width="840">
+  <img alt="Benchmark chart of the lite, default and deep modes. The numbers are in the table below." src="assets/benchmark-light.svg" width="840">
 </picture>
 
-| | default | deep |
-|---|---|---|
-| Behaviour finder | Sonnet 5.6 | Opus 5.6 |
-| Cleanup finder | Haiku 5.5 | Sonnet 5.6 |
-| Verifier | Sonnet 5.6 | Sonnet 5.6 |
-| Agents | 18 | 18 |
-| Workflow time | 7m 44s | 5m 37s |
-| Tokens | 2.45M | 2.41M |
-| Estimated cost | $7.55 | $13.35 |
-| Cost per confirmed bug | $0.31 | $0.43 |
-| Confirmed bugs found (of 52 known) | 24 (46%) | 31 (60%) |
-| High impact (of 10) | 7 | 9 |
-| Reported findings that were confirmed bugs | 23 of 25 | 31 of 33 |
+| | lite | default | deep |
+|---|---|---|---|
+| Behaviour finder | Sonnet 5.6 (both passes) | Sonnet 5.6 | Opus 5.6 |
+| Cleanup finder | none | Haiku 5.5 | Sonnet 5.6 |
+| Verifier | Haiku 5.5 | Sonnet 5.6 | Sonnet 5.6 |
+| Agents | 12 | 18 | 18 |
+| Workflow time | 4m 29s | 7m 44s | 5m 37s |
+| Tokens | 1.45M | 2.45M | 2.41M |
+| Estimated cost | $4.75 | $7.55 | $13.35 |
+| Cost per confirmed bug | $0.28 | $0.31 | $0.43 |
+| Confirmed bugs found (of 52 known) | 17 (33%) | 24 (46%) | 31 (60%) |
+| High impact (of 10) | 5 | 7 | 9 |
+| Reported findings that were confirmed bugs | 17 of 19 | 23 of 25 | 31 of 33 |
 
 How to read this:
 
-- One private iOS branch (117 files, +9497 / -4029), v0.16.0, one run per mode.
-- "52 known" is every bug confirmed by any run, including runs not shown here. It is not every bug in the diff.
+- One private iOS branch (117 files, +9497 / -4029), one run per mode. `default` and `deep` ran on v0.16.0, `lite` on v0.20.0.
+- "52 known" is every bug confirmed by the runs of `default`, `deep` and earlier versions. It is not every bug in the diff. A rejected `lite` candidate found 2 more (1 high); no mode shown here found them, and they are not counted.
 - Judges were models from the same family as the finders. Nothing was built or run.
 - One question in the skill was written after a bug missed on this same branch, so these numbers may be optimistic for other diffs.
 - Time is the parallel review workflow only. Cost is estimated from token use at list prices, without judging.
+- We also tried `lite` with Haiku finders: cheaper ($2.55), but it used as many tokens as `default` (2.53M), took 11m 53s and found 16 bugs.
 - The code is private, so this result cannot be reproduced.
 
 ## Requirements
