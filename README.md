@@ -9,7 +9,7 @@
 ![Claude Code](https://img.shields.io/badge/Claude%20Code-skill-D97757?logo=claude&logoColor=white)
 ![Antigravity](https://img.shields.io/badge/Antigravity-skill-4285F4?logo=google&logoColor=white)
 ![GitLab MR](https://img.shields.io/badge/GitLab-merge%20requests-FC6D26?logo=gitlab&logoColor=white)
-[![License](https://img.shields.io/badge/license-PolyForm%20Noncommercial-666666)](LICENSE.md)
+[![License](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
 
 </div>
 
@@ -129,4 +129,4 @@ GitHub Actions builds the ZIP and attaches it to a new release. The ZIP can be u
 
 ## License
 
-[PolyForm Noncommercial 1.0.0](LICENSE.md). You may use, change and share this skill for noncommercial purposes. Commercial use needs the author's permission. The companion skills have their own licenses.
+[MIT](LICENSE). The companion skills have their own licenses.
