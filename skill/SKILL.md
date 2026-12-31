@@ -1,8 +1,8 @@
 ---
 name: ios-swift-review
-description: Reviews an iOS / Swift change the way Saeid does, either a colleague's merge request (comments in Saeid's own short Persian-English voice) or the user's own branch before it is merged (a findings list). Use when the user says "ریویو !123", "review MR 123", "review this merge request", "کامنت ریویو بنویس", "کارم رو قبل از مرج ریویو کن", "برنچ خودم رو ریویو کن", "review my branch before merge", or asks to check a review finding to replay an old review, or to explain a change with a diagram ("دیاگرام !123 رو بکش", "این MR رو توضیح بده"). Not for writing the MR description or opening the MR, and not for a guide document that explains an MR.
+description: Reviews an iOS / Swift change the way Saeid does, either a colleague's merge request (short comments in Saeid's own voice) or the user's own branch before it is merged (a findings list). Use when the user says "ریویو !123", "review MR 123", "review this merge request", "کامنت ریویو بنویس", "کارم رو قبل از مرج ریویو کن", "برنچ خودم رو ریویو کن", "review my branch before merge", or asks to check a review finding to replay an old review, or to explain a change with a diagram ("دیاگرام !123 رو بکش", "این MR رو توضیح بده"). Answers in the language of the request. Not for writing the MR description or opening the MR, and not for a guide document that explains an MR.
 metadata:
-  version: "0.16.0"
+  version: "0.17.0"
 ---
 
 # iOS Swift Review
@@ -11,6 +11,10 @@ Review a change and keep only findings that survive a second look. There are two
 
 - **A colleague's MR** (an MR number): write each finding the way Saeid writes. The reader of a comment is the MR author.
 - **Your own branch** (the user's own work, before merge): report findings to the user. Follow [Own branch](#own-branch).
+
+## Language
+
+Write everything the user or the MR author reads (comments, findings, notes, questions) in the language the user asked in: «ریویو !123» gets Persian, "review MR 123" gets English. If the user names a language for the comments, use it. Technical terms stay in English. The voice is the same in every language ([references/voice.md](references/voice.md)). Samples in these files show the tone, not the language. Diagrams are the exception: they are always in English.
 
 ## Never
 
@@ -30,7 +34,7 @@ Review a change and keep only findings that survive a second look. There are two
 
 Where the review rules and another skill disagree, ios-swift-style wins on style, then rules.md. Companion skills add knowledge; they never change the voice or add style rules.
 
-[references/guide.fa.md](references/guide.fa.md) and [references/skills.fa.md](references/skills.fa.md) are for Saeid to read. Do not load them during a review.
+[references/guide.fa.md](references/guide.fa.md) is for Saeid to read. Do not load it during a review.
 
 ## Run
 
@@ -137,7 +141,7 @@ It compares the commits of the current branch with the target branch. It needs n
 Run steps 2 to 6 as above, with these differences:
 
 - **Verify with a fresh subagent.** This session may have written the code. If no subagent can be started, say that the check was not independent.
-- **No voice, no `voice_lint.py`, no draft notes, no comment limit.** List every verified finding, most serious first: location, what breaks and when, and the fix in a sentence. `optional` ones go after the others under their own heading, one line each. Persian, technical terms in English.
+- **No voice, no `voice_lint.py`, no draft notes, no comment limit.** List every verified finding, most serious first: location, what breaks and when, and the fix in a sentence. `optional` ones go after the others under their own heading, one line each.
 - **[references/extra-checks.md](references/extra-checks.md) are findings here**, listed after the others, because the author can still act on them.
 - Say what was not reviewed or not run (build, tests, device).
 

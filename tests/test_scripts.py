@@ -278,20 +278,5 @@ class Drafts(unittest.TestCase):
         self.assertEqual(flags, [True, False, False])
 
 
-class RtlTests(unittest.TestCase):
-    def test_style_goes_into_the_last_head_and_the_original_is_kept(self):
-        import subprocess, sys, tempfile
-        script = Path(__file__).resolve().parents[1] / "skill" / "scripts" / "rtl.py"
-        html = '<head><script>"</head>"</script></head><body></body>'
-        with tempfile.TemporaryDirectory() as folder:
-            page = Path(folder) / "page.html"
-            page.write_text(html, encoding="utf-8")
-            subprocess.run([sys.executable, str(script), str(page)], check=True, capture_output=True)
-            copy = (Path(folder) / "page.fa.html").read_text(encoding="utf-8")
-            self.assertEqual(page.read_text(encoding="utf-8"), html)
-        self.assertGreater(copy.index('id="rtl-fa"'), copy.index("</script>"))
-        self.assertTrue(copy.endswith("</head><body></body>"))
-
-
 if __name__ == "__main__":
     unittest.main()

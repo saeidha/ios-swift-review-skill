@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.17.0 - 2026-12-31
+
+- Comments and findings are written in the language of the request, in the same voice. Persian is no longer forced.
+- `archify` diagrams are in English; `rtl.py` is removed.
+- `skills.fa.md` is removed; `guide.fa.md` is the only Persian file.
+
 ## 0.16.0 - 2026-12-31
 
 - The behaviour finder asks what happens to a request in flight when the user or mode changes (logout, expiry, account switch, a private mode).
