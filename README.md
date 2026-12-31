@@ -151,6 +151,42 @@ or say "review MR 123". Draft comments become draft notes, and you press Submit.
 
 Say "review my branch before merge". You get a findings list; nothing is read from or sent to GitHub or GitLab.
 
+### Sample prompts by mode
+
+`lite` for a small token budget:
+
+```text
+/ios-swift-review #12 --lite
+light review of PR 12
+light review of my branch before merge
+ریویو سبک !123
+```
+
+`default` for most reviews:
+
+```text
+/ios-swift-review #12
+review MR 123
+review my branch before merge
+ریویو !123
+```
+
+`deep` for auth, money or data loss:
+
+```text
+/ios-swift-review !123 --deep
+deep review of PR 12
+deep review of my branch before merge
+!123 رو عمیق ریویو کن
+```
+
+After the findings, reply with what to keep:
+
+```text
+keep 1 and 3, shorten 3, drop 5
+create draft comments for 1 and 3
+```
+
 ### Good to know
 
 - To understand a change, say "explain PR 12 with a diagram": you get an `archify` page in English with at least 10 parts explained.
