@@ -274,6 +274,22 @@ class Hosts(Repo):
         self.assertEqual((thread["line"], thread["old_line"], thread["notes"]), (None, 9, [{"by": None, "body": "x"}]))
 
 
+class OtherBranch(Repo):
+
+    def test_a_branch_that_is_not_checked_out_is_reviewed(self):
+        self.commit({"a.swift": "one\n"})
+        self.git("branch", "-M", "develop")
+        self.git("checkout", "-qb", "feature")
+        self.commit({"a.swift": "two\n"})
+        self.git("checkout", "-q", "develop")
+        self.git("remote", "add", "origin", str(self.root))
+        (self.root / "dirty.swift").write_text("x\n")
+
+        meta = collect.local_source(self.root, "develop", "feature")[0]
+
+        self.assertEqual((meta["source_branch"], meta["head_sha"]), ("feature", self.git("rev-parse", "feature").strip()))
+
+
 class Drafts(unittest.TestCase):
     META = {"base_sha": "b", "start_sha": "s", "head_sha": "h"}
     INFO = {"old_path": "a", "lines": {4: (None, "")}, "removed": {9: ""}}

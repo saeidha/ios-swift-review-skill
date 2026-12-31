@@ -118,17 +118,34 @@ def default_target(repo):
     return head.removeprefix("origin/")
 
 
-def local_source(repo, target):
+def ref_commit(repo, ref):
+    return git(repo, "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}", check=False).stdout.strip()
+
+
+def branch_to_review(repo, name):
+    """The commit of a branch that need not be checked out: the local one, else the one on origin."""
+    remote_name = name.removeprefix("origin/")
+    git(repo, "fetch", "--quiet", "--no-tags", "origin", remote_name, check=False)
+    local, fetched = ref_commit(repo, name), ref_commit(repo, f"origin/{remote_name}")
+    if not (local or fetched):
+        fail(f"no branch {name} here or on origin")
+    if local and fetched and local != fetched:
+        print(f"warning: local {name} differs from origin/{remote_name}; pass --head origin/{remote_name} for that one")
+    return local or fetched
+
+
+def local_source(repo, target, branch_name=None):
     target = (target or default_target(repo)).removeprefix("origin/")
     if git(repo, "fetch", "--quiet", "--no-tags", "origin", target, check=False).returncode != 0:
         print(f"warning: could not fetch {target}; comparing with the last fetched origin/{target}")
-    head = git(repo, "rev-parse", "HEAD").stdout.strip()
+    head = branch_to_review(repo, branch_name) if branch_name else git(repo, "rev-parse", "HEAD").stdout.strip()
     base = git(repo, "merge-base", f"origin/{target}", head).stdout.strip()
-    branch = git(repo, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
+    branch = branch_name or git(repo, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
     if base == head:
         fail(f"{branch} has no commits that origin/{target} lacks")
 
-    uncommitted = git(repo, "status", "--porcelain").stdout.splitlines()
+    # Uncommitted work belongs to the checked-out branch, so it matters only when that one is reviewed.
+    uncommitted = [] if branch_name else git(repo, "status", "--porcelain").stdout.splitlines()
     if uncommitted:
         print(f"warning: {len(uncommitted)} uncommitted or untracked paths are NOT part of this review")
 
@@ -146,15 +163,18 @@ def main():
     source.add_argument("mr", nargs="?", help="pull or merge request number")
     source.add_argument("--local", action="store_true", help="review the current branch before it has a merge request")
     parser.add_argument("--base", help="with --local: the branch it will merge into; default: develop, else origin/HEAD")
+    parser.add_argument("--head", help="with --local: review this branch instead of the checked-out one")
     parser.add_argument("--repo", default=".")
     parser.add_argument("--before", help="replay: use the last MR version created before this date (YYYY-MM-DD)")
     args = parser.parse_args()
     if args.local and args.before:
         parser.error("--before needs a merge request")
+    if args.head and not args.local:
+        parser.error("--head needs --local")
 
     repo = repo_root(args.repo)
     if args.local:
-        meta, threads, folder, summary = local_source(repo, args.base)
+        meta, threads, folder, summary = local_source(repo, args.base, args.head)
     else:
         meta, threads, folder, summary = merge_request_source(repo, args.mr.lstrip("!#"), args.before)
     base, head = meta["base_sha"], meta["head_sha"]

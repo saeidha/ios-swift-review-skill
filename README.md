@@ -16,7 +16,7 @@
 
 Reviews an iOS / Swift pull request (GitHub) or merge request (GitLab) the way Saeid does and writes the comments in Saeid's voice, or reviews your own branch before it is merged. It is an Agent Skill for Claude Code and Antigravity (app, IDE, and the `agy` CLI).
 
-Current version: **0.20.0** ([changelog](CHANGELOG.md))
+Current version: **0.21.0** ([changelog](CHANGELOG.md))
 
 Persian guide: [guide.fa.md](skill/references/guide.fa.md)
 
@@ -153,13 +153,19 @@ Draft comments become draft notes, and you press Submit.
 
 ### <img src="https://cdn.simpleicons.org/swift/F05138" width="18" height="18" alt=""> Your own branch (diff, no PR or MR needed)
 
-Check out the branch and commit first: only commits are reviewed. The diff is taken against `develop`, or the default branch of `origin` when there is no `develop`.
+Only commits are reviewed. The checked-out branch is used unless you pass `--head`. The diff is taken against `develop`, or the default branch of `origin` when there is no `develop`.
 
 | Mode | Command | Or say |
 |---|---|---|
 | lite | `/ios-swift-review --local --lite` | "light review of my branch before merge" |
 | default | `/ios-swift-review --local` | "review my branch before merge" |
 | deep | `/ios-swift-review --local --deep` | "deep review of my branch before merge" |
+
+Between two branches, from any branch:
+
+```text
+/ios-swift-review --local --head feature/x --base develop
+```
 
 You get a findings list; nothing is sent to GitHub or GitLab.
 
@@ -169,7 +175,8 @@ Add these to any command above.
 
 | Option | Effect |
 |---|---|
-| `--base main` | own branch only: take the diff against `main` |
+| `--base main` | branch diff only: take the diff against `main` |
+| `--head feature/x` | branch diff only: review `feature/x` without checking it out |
 | `--only Features/Search/` | review only paths that start with this |
 | `--include-tests` | review test files too |
 

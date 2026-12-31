@@ -2,7 +2,7 @@
 name: ios-swift-review
 description: Reviews an iOS / Swift change the way Saeid does, either a colleague's GitHub pull request or GitLab merge request (short comments in Saeid's own voice) or the user's own branch before it is merged (a findings list). Use when the user says "ریویو !123", "review MR 123", "review PR 12", "review this pull request", "review this merge request", "کامنت ریویو بنویس", "کارم رو قبل از مرج ریویو کن", "برنچ خودم رو ریویو کن", "review my branch before merge", or asks to check a review finding to replay an old review, or to explain a change with a diagram ("دیاگرام !123 رو بکش", "این MR رو توضیح بده"). Answers in the language of the request. Not for writing the MR description or opening the MR, and not for a guide document that explains an MR.
 metadata:
-  version: "0.20.0"
+  version: "0.21.0"
   author: "saeidha"
   tags: [ios, github, gitlab, claude-code, antigravity]
 compatibility: Claude Code and Antigravity (app, IDE, and the agy CLI).
@@ -137,6 +137,7 @@ Show the dry run, and run `--create` only after the user confirms it. The user p
 
 ```bash
 python3 "$SKILL_DIR/scripts/collect.py" --local            # add --base <branch> if it does not merge into develop
+# add --head <branch> to review a branch that is not checked out
 ```
 
 It compares the commits of the current branch with the target branch. It needs no GitHub or GitLab. If it warns about uncommitted paths or a stale target, repeat the warning in the answer.
@@ -148,7 +149,7 @@ Run steps 2 to 6 as above, with these differences:
 - **[references/extra-checks.md](references/extra-checks.md) are findings here**, listed after the others, because the author can still act on them.
 - Say what was not reviewed or not run (build, tests, device).
 
-Then wait. Change code only for the findings the user picks.
+Then wait. Change code only for the findings the user picks, and only when the reviewed branch is checked out.
 
 ## Other requests
 

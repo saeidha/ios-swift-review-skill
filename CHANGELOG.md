@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.21.0 - 2026-12-31
+
+- `--head <branch>` reviews a branch that is not checked out, against `--base`.
+
 ## 0.20.0 - 2026-12-31
 
 - `--lite` reviews with fewer tokens: one Sonnet finder for each part, a Haiku verifier, no companion skills. It finds fewer bugs.
