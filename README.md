@@ -133,59 +133,54 @@ Run these in the app's repository. The host is read from `origin`.
 
 ### <img src="https://cdn.simpleicons.org/github/8B949E" width="18" height="18" alt=""> GitHub pull request
 
-```text
-/ios-swift-review #12
-```
+| Mode | Command | Or say |
+|---|---|---|
+| lite | `/ios-swift-review #12 --lite` | "light review of PR 12" |
+| default | `/ios-swift-review #12` | "review PR 12" |
+| deep | `/ios-swift-review #12 --deep` | "deep review of PR 12" |
 
-or say "review PR 12". Draft comments become one pending review, and you press Submit review.
+Draft comments become one pending review, and you press Submit review.
 
 ### <img src="https://cdn.simpleicons.org/gitlab/FC6D26" width="18" height="18" alt=""> GitLab merge request
 
-```text
-/ios-swift-review !123
-```
+| Mode | Command | Or say |
+|---|---|---|
+| lite | `/ios-swift-review !123 --lite` | "light review of MR 123" |
+| default | `/ios-swift-review !123` | "review MR 123" |
+| deep | `/ios-swift-review !123 --deep` | "deep review of MR 123" |
 
-or say "review MR 123". Draft comments become draft notes, and you press Submit.
+Draft comments become draft notes, and you press Submit.
 
-### <img src="https://cdn.simpleicons.org/swift/F05138" width="18" height="18" alt=""> Your own branch
+### <img src="https://cdn.simpleicons.org/swift/F05138" width="18" height="18" alt=""> Your own branch (diff, no PR or MR needed)
 
-Say "review my branch before merge". You get a findings list; nothing is read from or sent to GitHub or GitLab.
+Check out the branch and commit first: only commits are reviewed. The diff is taken against `develop`, or the default branch of `origin` when there is no `develop`.
 
-### Sample prompts by mode
+| Mode | Command | Or say |
+|---|---|---|
+| lite | `/ios-swift-review --local --lite` | "light review of my branch before merge" |
+| default | `/ios-swift-review --local` | "review my branch before merge" |
+| deep | `/ios-swift-review --local --deep` | "deep review of my branch before merge" |
 
-`lite` for a small token budget:
+You get a findings list; nothing is sent to GitHub or GitLab.
 
-```text
-/ios-swift-review #12 --lite
-light review of PR 12
-light review of my branch before merge
-ریویو سبک !123
-```
+### Options
 
-`default` for most reviews:
+Add these to any command above.
 
-```text
-/ios-swift-review #12
-review MR 123
-review my branch before merge
-ریویو !123
-```
+| Option | Effect |
+|---|---|
+| `--base main` | own branch only: take the diff against `main` |
+| `--only Features/Search/` | review only paths that start with this |
+| `--include-tests` | review test files too |
 
-`deep` for auth, money or data loss:
-
-```text
-/ios-swift-review !123 --deep
-deep review of PR 12
-deep review of my branch before merge
-!123 رو عمیق ریویو کن
-```
-
-After the findings, reply with what to keep:
+### After the findings
 
 ```text
 keep 1 and 3, shorten 3, drop 5
 create draft comments for 1 and 3
 ```
+
+The same prompts work in Persian, for example «ریویو سبک !123» or «کارم رو قبل از مرج ریویو کن».
 
 ### Good to know
 
