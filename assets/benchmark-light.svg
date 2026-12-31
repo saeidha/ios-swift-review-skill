@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="392" viewBox="0 0 840 392" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" role="img" aria-label="Benchmark: default finds 24 of 52 bugs in 7m 44s for $7.55; deep finds 31 of 52 in 5m 37s for $13.35">
+<rect x="0.5" y="0.5" width="839" height="391" rx="12" fill="#ffffff" stroke="#e4e4e4"/>
+<text x="28" y="38" fill="#191919" font-size="18" font-weight="700" text-anchor="start">ios-swift-review benchmark</text>
+<text x="28" y="60" fill="#666666" font-size="13" font-weight="400" text-anchor="start">One private iOS branch · 117 files · v0.16.0 · one run per mode</text>
+<rect x="660" y="28" width="12" height="12" rx="3" fill="#257de0"/>
+<text x="678" y="39" fill="#191919" font-size="13" font-weight="400" text-anchor="start">default</text>
+<rect x="752" y="28" width="12" height="12" rx="3" fill="#f47230"/>
+<text x="770" y="39" fill="#191919" font-size="13" font-weight="400" text-anchor="start">deep</text>
+<line x1="28" x2="404" y1="84" y2="84" stroke="#e4e4e4"/>
+<text x="28" y="112" fill="#191919" font-size="14" font-weight="600" text-anchor="start">Confirmed bugs found</text>
+<text x="28" y="131" fill="#666666" font-size="12" font-weight="400" text-anchor="start">of 52 known · higher is better</text>
+<rect x="28" y="148" width="290" height="18" rx="4" fill="#f1f1f1"/>
+<path d="M28 148h129.8q4 0 4 4v10q0 4-4 4h-129.8z" fill="#257de0"/>
+<text x="328" y="162" fill="#191919" font-size="13" font-weight="600" text-anchor="start">24 · 46%</text>
+<rect x="28" y="176" width="290" height="18" rx="4" fill="#f1f1f1"/>
+<path d="M28 176h168.9q4 0 4 4v10q0 4-4 4h-168.9z" fill="#f47230"/>
+<text x="328" y="190" fill="#191919" font-size="13" font-weight="600" text-anchor="start">31 · 60%</text>
+<line x1="436" x2="812" y1="84" y2="84" stroke="#e4e4e4"/>
+<text x="436" y="112" fill="#191919" font-size="14" font-weight="600" text-anchor="start">High-impact bugs found</text>
+<text x="436" y="131" fill="#666666" font-size="12" font-weight="400" text-anchor="start">of 10 · higher is better</text>
+<rect x="436" y="148" width="290" height="18" rx="4" fill="#f1f1f1"/>
+<path d="M436 148h199.0q4 0 4 4v10q0 4-4 4h-199.0z" fill="#257de0"/>
+<text x="736" y="162" fill="#191919" font-size="13" font-weight="600" text-anchor="start">7</text>
+<rect x="436" y="176" width="290" height="18" rx="4" fill="#f1f1f1"/>
+<path d="M436 176h257.0q4 0 4 4v10q0 4-4 4h-257.0z" fill="#f47230"/>
+<text x="736" y="190" fill="#191919" font-size="13" font-weight="600" text-anchor="start">9</text>
+<line x1="28" x2="404" y1="232" y2="232" stroke="#e4e4e4"/>
+<text x="28" y="260" fill="#191919" font-size="14" font-weight="600" text-anchor="start">Workflow time</text>
+<text x="28" y="279" fill="#666666" font-size="12" font-weight="400" text-anchor="start">lower is better</text>
+<rect x="28" y="296" width="290" height="18" rx="4" fill="#f1f1f1"/>
+<path d="M28 296h286.0q4 0 4 4v10q0 4-4 4h-286.0z" fill="#257de0"/>
+<text x="328" y="310" fill="#191919" font-size="13" font-weight="600" text-anchor="start">7m 44s</text>
+<rect x="28" y="324" width="290" height="18" rx="4" fill="#f1f1f1"/>
+<path d="M28 324h206.6q4 0 4 4v10q0 4-4 4h-206.6z" fill="#f47230"/>
+<text x="328" y="338" fill="#191919" font-size="13" font-weight="600" text-anchor="start">5m 37s</text>
+<line x1="436" x2="812" y1="232" y2="232" stroke="#e4e4e4"/>
+<text x="436" y="260" fill="#191919" font-size="14" font-weight="600" text-anchor="start">Estimated cost</text>
+<text x="436" y="279" fill="#666666" font-size="12" font-weight="400" text-anchor="start">list prices · lower is better</text>
+<rect x="436" y="296" width="290" height="18" rx="4" fill="#f1f1f1"/>
+<path d="M436 296h160.0q4 0 4 4v10q0 4-4 4h-160.0z" fill="#257de0"/>
+<text x="736" y="310" fill="#191919" font-size="13" font-weight="600" text-anchor="start">$7.55</text>
+<rect x="436" y="324" width="290" height="18" rx="4" fill="#f1f1f1"/>
+<path d="M436 324h286.0q4 0 4 4v10q0 4-4 4h-286.0z" fill="#f47230"/>
+<text x="736" y="338" fill="#191919" font-size="13" font-weight="600" text-anchor="start">$13.35</text>
+</svg>

@@ -1,10 +1,62 @@
 # iOS Swift Review: Agent Skill
 
+<div align="center">
+
+[![Release](https://img.shields.io/github/v/release/saeidha/ios-swift-review-skill?color=257de0)](https://github.com/saeidha/ios-swift-review-skill/releases)
+[![Stars](https://img.shields.io/github/stars/saeidha/ios-swift-review-skill?style=flat&color=f47230)](https://github.com/saeidha/ios-swift-review-skill/stargazers)
+![Platform](https://img.shields.io/badge/platform-iOS-000000?logo=apple&logoColor=white)
+![Swift](https://img.shields.io/badge/Swift-F05138?logo=swift&logoColor=white)
+![Claude Code](https://img.shields.io/badge/Claude%20Code-skill-D97757?logo=claude&logoColor=white)
+![Antigravity](https://img.shields.io/badge/Antigravity-skill-4285F4?logo=google&logoColor=white)
+![GitLab MR](https://img.shields.io/badge/GitLab-merge%20requests-FC6D26?logo=gitlab&logoColor=white)
+[![License](https://img.shields.io/badge/license-PolyForm%20Noncommercial-666666)](LICENSE.md)
+
+</div>
+
 Reviews an iOS / Swift merge request the way Saeid does and writes the comments in Saeid's voice, or reviews your own branch before it is merged. It is an Agent Skill for Claude Code and Antigravity (app, IDE, and the `agy` CLI).
 
 Current version: **0.17.0** ([changelog](CHANGELOG.md))
 
 Persian guide: [guide.fa.md](skill/references/guide.fa.md)
+
+## How it works
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/flow-dark.svg">
+  <img alt="Review steps: scripts collect and split the diff, a behaviour finder and a cleanup finder run with their companion skills, claims are verified blind, comments are written, you pick, and GitLab draft notes are created only if you ask." src="assets/flow-light.svg" width="840">
+</picture>
+
+With a Workflow tool the finders and verifiers run as parallel agents; without one, the same steps run one after another. `default` and `--deep` differ in the models used.
+
+## Benchmark
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/benchmark-dark.svg">
+  <img alt="Benchmark chart: default mode against deep mode. The numbers are in the table below." src="assets/benchmark-light.svg" width="840">
+</picture>
+
+| | default | deep |
+|---|---|---|
+| Behaviour finder | Sonnet 5.6 | Opus 5.6 |
+| Cleanup finder | Haiku 5.5 | Sonnet 5.6 |
+| Verifier | Sonnet 5.6 | Sonnet 5.6 |
+| Agents | 18 | 18 |
+| Workflow time | 7m 44s | 5m 37s |
+| Tokens | 2.45M | 2.41M |
+| Estimated cost | $7.55 | $13.35 |
+| Cost per confirmed bug | $0.31 | $0.43 |
+| Confirmed bugs found (of 52 known) | 24 (46%) | 31 (60%) |
+| High impact (of 10) | 7 | 9 |
+| Reported findings that were confirmed bugs | 23 of 25 | 31 of 33 |
+
+How to read this:
+
+- One private iOS branch (117 files, +9497 / -4029), v0.16.0, one run per mode.
+- "52 known" is every bug confirmed by any run, including runs not shown here. It is not every bug in the diff.
+- Judges were models from the same family as the finders. Nothing was built or run.
+- One question in the skill was written after a bug missed on this same branch, so these numbers may be optimistic for other diffs.
+- Time is the parallel review workflow only. Cost is estimated from token use at list prices, without judging.
+- The code is private, so this result cannot be reproduced.
 
 ## Requirements
 
@@ -74,3 +126,7 @@ Comments, run folders, and your accept / reject decisions are kept in `~/.local/
    ```
 
 GitHub Actions builds the ZIP and attaches it to a new release. The ZIP can be uploaded to the Claude app, where the scripts cannot reach GitLab: paste a diff and ask for comments.
+
+## License
+
+[PolyForm Noncommercial 1.0.0](LICENSE.md). You may use, change and share this skill for noncommercial purposes. Commercial use needs the author's permission. The companion skills have their own licenses.
