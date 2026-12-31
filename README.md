@@ -43,27 +43,27 @@ The same works with a GitHub pull request (`#12`) and with your own branch. `lit
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/benchmark-dark.svg">
-  <img alt="Benchmark chart of the lite, default and deep modes. The numbers are in the table below." src="assets/benchmark-light.svg" width="840">
+  <img alt="Benchmark chart of the lite, default and deep modes against another reviewer skill. The numbers are in the table below." src="assets/benchmark-light.svg" width="840">
 </picture>
 
-| | lite | default | deep |
-|---|---|---|---|
-| Behaviour finder | Sonnet 5.6 (both passes) | Sonnet 5.6 | Opus 5.6 |
-| Cleanup finder | none | Haiku 5.5 | Sonnet 5.6 |
-| Verifier | Haiku 5.5 | Sonnet 5.6 | Sonnet 5.6 |
-| Agents | 12 | 18 | 18 |
-| Workflow time | 4m 29s | 7m 44s | 5m 37s |
-| Tokens | 1.45M | 2.45M | 2.41M |
-| Estimated cost | $4.75 | $7.55 | $13.35 |
-| Cost per confirmed bug | $0.28 | $0.31 | $0.43 |
-| Confirmed bugs found (of 52 known) | 17 (33%) | 24 (46%) | 31 (60%) |
-| High impact (of 10) | 5 | 7 | 9 |
-| Reported findings that were confirmed bugs | 17 of 19 | 23 of 25 | 31 of 33 |
+| | lite | default | deep | another skill |
+|---|---|---|---|---|
+| Behaviour finder | Sonnet 5.6 (both passes) | Sonnet 5.6 | Opus 5.6 | - |
+| Cleanup finder | none | Haiku 5.5 | Sonnet 5.6 | - |
+| Verifier | Haiku 5.5 | Sonnet 5.6 | Sonnet 5.6 | - |
+| Agents | 12 | 18 | 18 | - |
+| Workflow time | 4m 29s | 7m 44s | 5m 37s | 4m 45s |
+| Tokens | 1.45M | 2.45M | 2.41M | 2.82M |
+| Estimated cost | $4.75 | $7.55 | $13.35 | $18.84 |
+| Cost per confirmed bug | $0.28 | $0.31 | $0.43 | $1.26 |
+| Confirmed bugs found (of 52 known) | 17 (33%) | 24 (46%) | 31 (60%) | 15 (29%) |
+| High impact (of 10) | 5 | 7 | 9 | 2 |
+| Reported findings that were confirmed bugs | 17 of 19 | 23 of 25 | 31 of 33 | - |
 
 How to read this:
 
-- One private iOS branch (117 files, +9497 / -4029), one run per mode. `default` and `deep` ran on v0.16.0, `lite` on v0.20.0.
-- "52 known" is every bug confirmed by the runs of `default`, `deep` and earlier versions. It is not every bug in the diff. A rejected `lite` candidate found 2 more (1 high); no mode shown here found them, and they are not counted.
+- One private iOS branch (117 files, +9497 / -4029), one run per mode and one of the other skill. `default` and `deep` ran on v0.16.0, `lite` on v0.20.0.
+- "52 known" is every bug confirmed by the runs of `default`, `deep` and earlier versions. It is not every bug in the diff. The other skill's run is not one of those sources, so a bug only it found may not be counted, which favours this skill. A rejected `lite` candidate found 2 more (1 high); no mode shown here found them, and they are not counted.
 - Judges were models from the same family as the finders. Nothing was built or run.
 - One question in the skill was written after a bug missed on this same branch, so these numbers may be optimistic for other diffs.
 - Time is the parallel review workflow only. Cost is estimated from token use at list prices, without judging.

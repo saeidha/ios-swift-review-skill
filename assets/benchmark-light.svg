@@ -1,83 +1,131 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="840" height="520" viewBox="0 0 840 520" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" role="img" aria-label="Benchmark of lite, default and deep modes. The numbers are in the table below.">
-<rect x="0.5" y="0.5" width="839" height="519" rx="12" fill="#ffffff" stroke="#e4e4e4"/>
-<text x="28" y="38" fill="#191919" font-size="18" font-weight="700" text-anchor="start">ios-swift-review benchmark</text>
-<text x="28" y="60" fill="#666666" font-size="13" font-weight="400" text-anchor="start">One private iOS branch · 117 files · one run per mode</text>
-<rect x="562" y="28" width="12" height="12" rx="3" fill="#2ea44f"/>
-<text x="580" y="39" fill="#191919" font-size="13" font-weight="400" text-anchor="start">lite</text>
-<rect x="654" y="28" width="12" height="12" rx="3" fill="#257de0"/>
-<text x="672" y="39" fill="#191919" font-size="13" font-weight="400" text-anchor="start">default</text>
-<rect x="746" y="28" width="12" height="12" rx="3" fill="#f47230"/>
-<text x="764" y="39" fill="#191919" font-size="13" font-weight="400" text-anchor="start">deep</text>
-<line x1="28" x2="404" y1="84" y2="84" stroke="#e4e4e4"/>
-<text x="28" y="112" fill="#191919" font-size="14" font-weight="600" text-anchor="start">Confirmed bugs found</text>
-<text x="28" y="131" fill="#666666" font-size="12" font-weight="400" text-anchor="start">of 52 known · higher is better</text>
-<rect x="28" y="144" width="290" height="16" rx="4" fill="#f1f1f1"/>
-<path d="M28 144h93.5q4 0 4 4v8q0 4-4 4h-90.0z" fill="#2ea44f"/>
-<text x="328" y="157" fill="#191919" font-size="13" font-weight="600" text-anchor="start">17 · 33%</text>
-<rect x="28" y="168" width="290" height="16" rx="4" fill="#f1f1f1"/>
-<path d="M28 168h132.0q4 0 4 4v8q0 4-4 4h-127.1z" fill="#257de0"/>
-<text x="328" y="181" fill="#191919" font-size="13" font-weight="600" text-anchor="start">24 · 46%</text>
-<rect x="28" y="192" width="290" height="16" rx="4" fill="#f1f1f1"/>
-<path d="M28 192h170.5q4 0 4 4v8q0 4-4 4h-164.2z" fill="#f47230"/>
-<text x="328" y="205" fill="#191919" font-size="13" font-weight="600" text-anchor="start">31 · 60%</text>
-<line x1="436" x2="812" y1="84" y2="84" stroke="#e4e4e4"/>
-<text x="436" y="112" fill="#191919" font-size="14" font-weight="600" text-anchor="start">High-impact bugs found</text>
-<text x="436" y="131" fill="#666666" font-size="12" font-weight="400" text-anchor="start">of 10 · higher is better</text>
-<rect x="436" y="144" width="290" height="16" rx="4" fill="#f1f1f1"/>
-<path d="M436 144h143.0q4 0 4 4v8q0 4-4 4h-130.0z" fill="#2ea44f"/>
-<text x="736" y="157" fill="#191919" font-size="13" font-weight="600" text-anchor="start">5</text>
-<rect x="436" y="168" width="290" height="16" rx="4" fill="#f1f1f1"/>
-<path d="M436 168h200.2q4 0 4 4v8q0 4-4 4h-182.0z" fill="#257de0"/>
-<text x="736" y="181" fill="#191919" font-size="13" font-weight="600" text-anchor="start">7</text>
-<rect x="436" y="192" width="290" height="16" rx="4" fill="#f1f1f1"/>
-<path d="M436 192h257.4q4 0 4 4v8q0 4-4 4h-234.0z" fill="#f47230"/>
-<text x="736" y="205" fill="#191919" font-size="13" font-weight="600" text-anchor="start">9</text>
-<line x1="28" x2="404" y1="228" y2="228" stroke="#e4e4e4"/>
-<text x="28" y="256" fill="#191919" font-size="14" font-weight="600" text-anchor="start">Tokens</text>
-<text x="28" y="275" fill="#666666" font-size="12" font-weight="400" text-anchor="start">lower is better</text>
-<rect x="28" y="288" width="290" height="16" rx="4" fill="#f1f1f1"/>
-<path d="M28 288h169.3q4 0 4 4v8q0 4-4 4h-169.3z" fill="#2ea44f"/>
-<text x="328" y="301" fill="#191919" font-size="13" font-weight="600" text-anchor="start">1.45M</text>
-<rect x="28" y="312" width="290" height="16" rx="4" fill="#f1f1f1"/>
-<path d="M28 312h286.0q4 0 4 4v8q0 4-4 4h-286.0z" fill="#257de0"/>
-<text x="328" y="325" fill="#191919" font-size="13" font-weight="600" text-anchor="start">2.45M</text>
-<rect x="28" y="336" width="290" height="16" rx="4" fill="#f1f1f1"/>
-<path d="M28 336h281.3q4 0 4 4v8q0 4-4 4h-281.3z" fill="#f47230"/>
-<text x="328" y="349" fill="#191919" font-size="13" font-weight="600" text-anchor="start">2.41M</text>
-<line x1="436" x2="812" y1="228" y2="228" stroke="#e4e4e4"/>
-<text x="436" y="256" fill="#191919" font-size="14" font-weight="600" text-anchor="start">Workflow time</text>
-<text x="436" y="275" fill="#666666" font-size="12" font-weight="400" text-anchor="start">lower is better</text>
-<rect x="436" y="288" width="290" height="16" rx="4" fill="#f1f1f1"/>
-<path d="M436 288h165.8q4 0 4 4v8q0 4-4 4h-165.8z" fill="#2ea44f"/>
-<text x="736" y="301" fill="#191919" font-size="13" font-weight="600" text-anchor="start">4m 29s</text>
-<rect x="436" y="312" width="290" height="16" rx="4" fill="#f1f1f1"/>
-<path d="M436 312h286.0q4 0 4 4v8q0 4-4 4h-286.0z" fill="#257de0"/>
-<text x="736" y="325" fill="#191919" font-size="13" font-weight="600" text-anchor="start">7m 44s</text>
-<rect x="436" y="336" width="290" height="16" rx="4" fill="#f1f1f1"/>
-<path d="M436 336h207.7q4 0 4 4v8q0 4-4 4h-207.7z" fill="#f47230"/>
-<text x="736" y="349" fill="#191919" font-size="13" font-weight="600" text-anchor="start">5m 37s</text>
-<line x1="28" x2="404" y1="372" y2="372" stroke="#e4e4e4"/>
-<text x="28" y="400" fill="#191919" font-size="14" font-weight="600" text-anchor="start">Estimated cost</text>
-<text x="28" y="419" fill="#666666" font-size="12" font-weight="400" text-anchor="start">list prices · lower is better</text>
-<rect x="28" y="432" width="290" height="16" rx="4" fill="#f1f1f1"/>
-<path d="M28 432h101.8q4 0 4 4v8q0 4-4 4h-101.8z" fill="#2ea44f"/>
-<text x="328" y="445" fill="#191919" font-size="13" font-weight="600" text-anchor="start">$4.75</text>
-<rect x="28" y="456" width="290" height="16" rx="4" fill="#f1f1f1"/>
-<path d="M28 456h161.7q4 0 4 4v8q0 4-4 4h-161.7z" fill="#257de0"/>
-<text x="328" y="469" fill="#191919" font-size="13" font-weight="600" text-anchor="start">$7.55</text>
-<rect x="28" y="480" width="290" height="16" rx="4" fill="#f1f1f1"/>
-<path d="M28 480h286.0q4 0 4 4v8q0 4-4 4h-286.0z" fill="#f47230"/>
-<text x="328" y="493" fill="#191919" font-size="13" font-weight="600" text-anchor="start">$13.35</text>
-<line x1="436" x2="812" y1="372" y2="372" stroke="#e4e4e4"/>
-<text x="436" y="400" fill="#191919" font-size="14" font-weight="600" text-anchor="start">Cost per confirmed bug</text>
-<text x="436" y="419" fill="#666666" font-size="12" font-weight="400" text-anchor="start">list prices · lower is better</text>
-<rect x="436" y="432" width="290" height="16" rx="4" fill="#f1f1f1"/>
-<path d="M436 432h186.2q4 0 4 4v8q0 4-4 4h-186.2z" fill="#2ea44f"/>
-<text x="736" y="445" fill="#191919" font-size="13" font-weight="600" text-anchor="start">$0.28</text>
-<rect x="436" y="456" width="290" height="16" rx="4" fill="#f1f1f1"/>
-<path d="M436 456h206.2q4 0 4 4v8q0 4-4 4h-206.2z" fill="#257de0"/>
-<text x="736" y="469" fill="#191919" font-size="13" font-weight="600" text-anchor="start">$0.31</text>
-<rect x="436" y="480" width="290" height="16" rx="4" fill="#f1f1f1"/>
-<path d="M436 480h286.0q4 0 4 4v8q0 4-4 4h-286.0z" fill="#f47230"/>
-<text x="736" y="493" fill="#191919" font-size="13" font-weight="600" text-anchor="start">$0.43</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="716" viewBox="0 0 840 716" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" role="img" aria-label="Benchmark of ios-swift-review in lite, default and deep modes against another reviewer skill.">
+<rect x="0.5" y="0.5" width="839" height="715" rx="12" fill="#ffffff" stroke="#e4e4e4"/>
+<text x="28" y="38" fill="#191919" font-size="18" font-weight="700">ios-swift-review: default mode finds 1.6× the bugs at 40% of the cost</text>
+<text x="28" y="62" fill="#666666" font-size="13" font-weight="400">Compared with another reviewer skill · one private iOS branch · 117 files · one run each</text>
+<line x1="28" x2="404" y1="90" y2="90" stroke="#e4e4e4"/>
+<text x="28" y="118" fill="#191919" font-size="14" font-weight="600">Confirmed bugs found</text>
+<text x="28" y="137" fill="#666666" font-size="12" font-weight="400">of 52 known · higher is better</text>
+<text x="28" y="164" fill="#191919" font-size="12" font-weight="700">ios-swift-review</text>
+<text x="28" y="186" fill="#666666" font-size="12" font-weight="400">lite</text>
+<rect x="94" y="174" width="240" height="16" rx="4" fill="#f1f1f1"/>
+<path d="M94 174h74.5q4 0 4 4v8q0 4-4 4h-74.5z" fill="#2ea44f"/>
+<text x="344" y="187" fill="#191919" font-size="13" font-weight="600">17 · 33%</text>
+<text x="28" y="210" fill="#666666" font-size="12" font-weight="400">default</text>
+<rect x="94" y="198" width="240" height="16" rx="4" fill="#f1f1f1"/>
+<path d="M94 198h106.8q4 0 4 4v8q0 4-4 4h-106.8z" fill="#257de0"/>
+<text x="344" y="211" fill="#191919" font-size="13" font-weight="600">24 · 46%</text>
+<text x="28" y="234" fill="#666666" font-size="12" font-weight="400">deep</text>
+<rect x="94" y="222" width="240" height="16" rx="4" fill="#f1f1f1"/>
+<path d="M94 222h139.1q4 0 4 4v8q0 4-4 4h-139.1z" fill="#f47230"/>
+<text x="344" y="235" fill="#191919" font-size="13" font-weight="600">31 · 60%</text>
+<line x1="28" x2="404" y1="253" y2="253" stroke="#e4e4e4" stroke-dasharray="3 4"/>
+<text x="28" y="272" fill="#666666" font-size="12" font-weight="400">other skill</text>
+<rect x="94" y="260" width="240" height="16" rx="4" fill="#f1f1f1"/>
+<path d="M94 260h65.2q4 0 4 4v8q0 4-4 4h-65.2z" fill="#8c959f"/>
+<text x="344" y="273" fill="#666666" font-size="13" font-weight="600">15 · 29%</text>
+<line x1="436" x2="812" y1="90" y2="90" stroke="#e4e4e4"/>
+<text x="436" y="118" fill="#191919" font-size="14" font-weight="600">High-impact bugs found</text>
+<text x="436" y="137" fill="#666666" font-size="12" font-weight="400">of 10 · higher is better</text>
+<text x="436" y="164" fill="#191919" font-size="12" font-weight="700">ios-swift-review</text>
+<text x="436" y="186" fill="#666666" font-size="12" font-weight="400">lite</text>
+<rect x="502" y="174" width="240" height="16" rx="4" fill="#f1f1f1"/>
+<path d="M502 174h116.0q4 0 4 4v8q0 4-4 4h-116.0z" fill="#2ea44f"/>
+<text x="752" y="187" fill="#191919" font-size="13" font-weight="600">5</text>
+<text x="436" y="210" fill="#666666" font-size="12" font-weight="400">default</text>
+<rect x="502" y="198" width="240" height="16" rx="4" fill="#f1f1f1"/>
+<path d="M502 198h164.0q4 0 4 4v8q0 4-4 4h-164.0z" fill="#257de0"/>
+<text x="752" y="211" fill="#191919" font-size="13" font-weight="600">7</text>
+<text x="436" y="234" fill="#666666" font-size="12" font-weight="400">deep</text>
+<rect x="502" y="222" width="240" height="16" rx="4" fill="#f1f1f1"/>
+<path d="M502 222h212.0q4 0 4 4v8q0 4-4 4h-212.0z" fill="#f47230"/>
+<text x="752" y="235" fill="#191919" font-size="13" font-weight="600">9</text>
+<line x1="436" x2="812" y1="253" y2="253" stroke="#e4e4e4" stroke-dasharray="3 4"/>
+<text x="436" y="272" fill="#666666" font-size="12" font-weight="400">other skill</text>
+<rect x="502" y="260" width="240" height="16" rx="4" fill="#f1f1f1"/>
+<path d="M502 260h44.0q4 0 4 4v8q0 4-4 4h-44.0z" fill="#8c959f"/>
+<text x="752" y="273" fill="#666666" font-size="13" font-weight="600">2</text>
+<line x1="28" x2="404" y1="296" y2="296" stroke="#e4e4e4"/>
+<text x="28" y="324" fill="#191919" font-size="14" font-weight="600">Estimated cost</text>
+<text x="28" y="343" fill="#666666" font-size="12" font-weight="400">list prices · lower is better</text>
+<text x="28" y="370" fill="#191919" font-size="12" font-weight="700">ios-swift-review</text>
+<text x="28" y="392" fill="#666666" font-size="12" font-weight="400">lite</text>
+<rect x="94" y="380" width="240" height="16" rx="4" fill="#f1f1f1"/>
+<path d="M94 380h56.5q4 0 4 4v8q0 4-4 4h-56.5z" fill="#2ea44f"/>
+<text x="344" y="393" fill="#191919" font-size="13" font-weight="600">$4.75</text>
+<text x="28" y="416" fill="#666666" font-size="12" font-weight="400">default</text>
+<rect x="94" y="404" width="240" height="16" rx="4" fill="#f1f1f1"/>
+<path d="M94 404h92.2q4 0 4 4v8q0 4-4 4h-92.2z" fill="#257de0"/>
+<text x="344" y="417" fill="#191919" font-size="13" font-weight="600">$7.55</text>
+<text x="28" y="440" fill="#666666" font-size="12" font-weight="400">deep</text>
+<rect x="94" y="428" width="240" height="16" rx="4" fill="#f1f1f1"/>
+<path d="M94 428h166.1q4 0 4 4v8q0 4-4 4h-166.1z" fill="#f47230"/>
+<text x="344" y="441" fill="#191919" font-size="13" font-weight="600">$13.35</text>
+<line x1="28" x2="404" y1="459" y2="459" stroke="#e4e4e4" stroke-dasharray="3 4"/>
+<text x="28" y="478" fill="#666666" font-size="12" font-weight="400">other skill</text>
+<rect x="94" y="466" width="240" height="16" rx="4" fill="#f1f1f1"/>
+<path d="M94 466h236.0q4 0 4 4v8q0 4-4 4h-236.0z" fill="#8c959f"/>
+<text x="344" y="479" fill="#666666" font-size="13" font-weight="600">$18.84</text>
+<line x1="436" x2="812" y1="296" y2="296" stroke="#e4e4e4"/>
+<text x="436" y="324" fill="#191919" font-size="14" font-weight="600">Cost per confirmed bug</text>
+<text x="436" y="343" fill="#666666" font-size="12" font-weight="400">list prices · lower is better</text>
+<text x="436" y="370" fill="#191919" font-size="12" font-weight="700">ios-swift-review</text>
+<text x="436" y="392" fill="#666666" font-size="12" font-weight="400">lite</text>
+<rect x="502" y="380" width="240" height="16" rx="4" fill="#f1f1f1"/>
+<path d="M502 380h49.3q4 0 4 4v8q0 4-4 4h-49.3z" fill="#2ea44f"/>
+<text x="752" y="393" fill="#191919" font-size="13" font-weight="600">$0.28</text>
+<text x="436" y="416" fill="#666666" font-size="12" font-weight="400">default</text>
+<rect x="502" y="404" width="240" height="16" rx="4" fill="#f1f1f1"/>
+<path d="M502 404h55.0q4 0 4 4v8q0 4-4 4h-55.0z" fill="#257de0"/>
+<text x="752" y="417" fill="#191919" font-size="13" font-weight="600">$0.31</text>
+<text x="436" y="440" fill="#666666" font-size="12" font-weight="400">deep</text>
+<rect x="502" y="428" width="240" height="16" rx="4" fill="#f1f1f1"/>
+<path d="M502 428h77.9q4 0 4 4v8q0 4-4 4h-77.9z" fill="#f47230"/>
+<text x="752" y="441" fill="#191919" font-size="13" font-weight="600">$0.43</text>
+<line x1="436" x2="812" y1="459" y2="459" stroke="#e4e4e4" stroke-dasharray="3 4"/>
+<text x="436" y="478" fill="#666666" font-size="12" font-weight="400">other skill</text>
+<rect x="502" y="466" width="240" height="16" rx="4" fill="#f1f1f1"/>
+<path d="M502 466h236.0q4 0 4 4v8q0 4-4 4h-236.0z" fill="#8c959f"/>
+<text x="752" y="479" fill="#666666" font-size="13" font-weight="600">$1.26</text>
+<line x1="28" x2="404" y1="502" y2="502" stroke="#e4e4e4"/>
+<text x="28" y="530" fill="#191919" font-size="14" font-weight="600">Tokens</text>
+<text x="28" y="549" fill="#666666" font-size="12" font-weight="400">lower is better</text>
+<text x="28" y="576" fill="#191919" font-size="12" font-weight="700">ios-swift-review</text>
+<text x="28" y="598" fill="#666666" font-size="12" font-weight="400">lite</text>
+<rect x="94" y="586" width="240" height="16" rx="4" fill="#f1f1f1"/>
+<path d="M94 586h119.4q4 0 4 4v8q0 4-4 4h-119.4z" fill="#2ea44f"/>
+<text x="344" y="599" fill="#191919" font-size="13" font-weight="600">1.45M</text>
+<text x="28" y="622" fill="#666666" font-size="12" font-weight="400">default</text>
+<rect x="94" y="610" width="240" height="16" rx="4" fill="#f1f1f1"/>
+<path d="M94 610h204.5q4 0 4 4v8q0 4-4 4h-204.5z" fill="#257de0"/>
+<text x="344" y="623" fill="#191919" font-size="13" font-weight="600">2.45M</text>
+<text x="28" y="646" fill="#666666" font-size="12" font-weight="400">deep</text>
+<rect x="94" y="634" width="240" height="16" rx="4" fill="#f1f1f1"/>
+<path d="M94 634h201.1q4 0 4 4v8q0 4-4 4h-201.1z" fill="#f47230"/>
+<text x="344" y="647" fill="#191919" font-size="13" font-weight="600">2.41M</text>
+<line x1="28" x2="404" y1="665" y2="665" stroke="#e4e4e4" stroke-dasharray="3 4"/>
+<text x="28" y="684" fill="#666666" font-size="12" font-weight="400">other skill</text>
+<rect x="94" y="672" width="240" height="16" rx="4" fill="#f1f1f1"/>
+<path d="M94 672h236.0q4 0 4 4v8q0 4-4 4h-236.0z" fill="#8c959f"/>
+<text x="344" y="685" fill="#666666" font-size="13" font-weight="600">2.82M</text>
+<line x1="436" x2="812" y1="502" y2="502" stroke="#e4e4e4"/>
+<text x="436" y="530" fill="#191919" font-size="14" font-weight="600">Workflow time</text>
+<text x="436" y="549" fill="#666666" font-size="12" font-weight="400">lower is better</text>
+<text x="436" y="576" fill="#191919" font-size="12" font-weight="700">ios-swift-review</text>
+<text x="436" y="598" fill="#666666" font-size="12" font-weight="400">lite</text>
+<rect x="502" y="586" width="240" height="16" rx="4" fill="#f1f1f1"/>
+<path d="M502 586h135.1q4 0 4 4v8q0 4-4 4h-135.1z" fill="#2ea44f"/>
+<text x="752" y="599" fill="#191919" font-size="13" font-weight="600">4m 29s</text>
+<text x="436" y="622" fill="#666666" font-size="12" font-weight="400">default</text>
+<rect x="502" y="610" width="240" height="16" rx="4" fill="#f1f1f1"/>
+<path d="M502 610h236.0q4 0 4 4v8q0 4-4 4h-236.0z" fill="#257de0"/>
+<text x="752" y="623" fill="#191919" font-size="13" font-weight="600">7m 44s</text>
+<text x="436" y="646" fill="#666666" font-size="12" font-weight="400">deep</text>
+<rect x="502" y="634" width="240" height="16" rx="4" fill="#f1f1f1"/>
+<path d="M502 634h170.3q4 0 4 4v8q0 4-4 4h-170.3z" fill="#f47230"/>
+<text x="752" y="647" fill="#191919" font-size="13" font-weight="600">5m 37s</text>
+<line x1="436" x2="812" y1="665" y2="665" stroke="#e4e4e4" stroke-dasharray="3 4"/>
+<text x="436" y="684" fill="#666666" font-size="12" font-weight="400">other skill</text>
+<rect x="502" y="672" width="240" height="16" rx="4" fill="#f1f1f1"/>
+<path d="M502 672h143.4q4 0 4 4v8q0 4-4 4h-143.4z" fill="#8c959f"/>
+<text x="752" y="685" fill="#666666" font-size="13" font-weight="600">4m 45s</text>
 </svg>
