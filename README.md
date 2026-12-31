@@ -62,6 +62,7 @@ How to read this:
 
 - `git`, `python3`
 - [`glab`](https://gitlab.com/gitlab-org/cli), signed in to your GitLab host: `glab auth login --hostname <host>`
+- On GitHub or another host, you need no `glab`: review your own branch before merge. Reviewing a pull request by its number is not supported.
 
 ## Install
 
