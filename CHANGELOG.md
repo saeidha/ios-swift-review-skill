@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.0 - 2026-12-31
+
+- GitHub pull requests can be reviewed like merge requests ("review PR 12"). Draft comments become one pending review. Replay and learning from old comments stay GitLab only.
+
 ## 0.18.0 - 2026-12-31
 
 - `SKILL.md` names an author, tags, and the tools it works with (Claude Code and Antigravity).

@@ -3,8 +3,8 @@
 <rect x="0.5" y="0.5" width="839" height="799" rx="12" fill="#191919" stroke="#3a3a3a"/>
 <text x="420" y="36" fill="#efefef" font-size="18" font-weight="700" text-anchor="middle">How a review runs</text>
 <rect x="170" y="56" width="230" height="54" rx="10" fill="#242424" stroke="#3a3a3a" stroke-width="1.5"/>
-<text x="285.0" y="78" fill="#efefef" font-size="14" font-weight="600" text-anchor="middle">A colleague's MR</text>
-<text x="285.0" y="97" fill="#9c9c9c" font-size="12" font-weight="400" text-anchor="middle">review MR 123</text>
+<text x="285.0" y="78" fill="#efefef" font-size="14" font-weight="600" text-anchor="middle">A colleague's PR or MR</text>
+<text x="285.0" y="97" fill="#9c9c9c" font-size="12" font-weight="400" text-anchor="middle">review PR 12 · review MR 123</text>
 <rect x="440" y="56" width="230" height="54" rx="10" fill="#242424" stroke="#3a3a3a" stroke-width="1.5"/>
 <text x="555.0" y="78" fill="#efefef" font-size="14" font-weight="600" text-anchor="middle">Your own branch</text>
 <text x="555.0" y="97" fill="#9c9c9c" font-size="12" font-weight="400" text-anchor="middle">review my branch before merge</text>
@@ -49,14 +49,14 @@
 <path d="M420 540v26" fill="none" stroke="#9c9c9c" stroke-width="1.5" marker-end="url(#a)"/>
 <rect x="240" y="572" width="360" height="54" rx="10" fill="#242424" stroke="#3a3a3a" stroke-width="1.5"/>
 <text x="420.0" y="594" fill="#efefef" font-size="14" font-weight="600" text-anchor="middle">Write</text>
-<text x="420.0" y="613" fill="#9c9c9c" font-size="12" font-weight="400" text-anchor="middle">MR: comments in your voice · branch: findings list</text>
+<text x="420.0" y="613" fill="#9c9c9c" font-size="12" font-weight="400" text-anchor="middle">PR/MR: comments in your voice · branch: findings list</text>
 <path d="M420 626v26" fill="none" stroke="#9c9c9c" stroke-width="1.5" marker-end="url(#a)"/>
 <rect x="240" y="658" width="360" height="54" rx="10" fill="#242424" stroke="#3a3a3a" stroke-width="1.5"/>
 <text x="420.0" y="680" fill="#efefef" font-size="14" font-weight="600" text-anchor="middle">You pick</text>
 <text x="420.0" y="699" fill="#9c9c9c" font-size="12" font-weight="400" text-anchor="middle">keep, edit or reject; rejected claims are remembered</text>
 <path d="M420 712v26" fill="none" stroke="#9c9c9c" stroke-width="1.5" marker-end="url(#a)"/>
 <rect x="240" y="744" width="360" height="40" rx="10" fill="#242424" stroke="#3a3a3a" stroke-width="1.5" stroke-dasharray="5 4"/>
-<text x="420.0" y="769.0" fill="#efefef" font-size="14" font-weight="600" text-anchor="middle">GitLab draft notes, only if you ask</text>
+<text x="420.0" y="769.0" fill="#efefef" font-size="14" font-weight="600" text-anchor="middle">GitHub / GitLab drafts, only if you ask</text>
 <text x="720" y="640" fill="#9c9c9c" font-size="11" font-weight="400" text-anchor="middle">on request</text>
 <rect x="635" y="652" width="170" height="54" rx="10" fill="#242424" stroke="#3a3a3a" stroke-width="1.5" stroke-dasharray="5 4"/>
 <text x="720.0" y="674" fill="#efefef" font-size="14" font-weight="600" text-anchor="middle">archify</text>

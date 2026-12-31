@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Fetch one merge request, or the current local branch (read only), into a run folder."""
+"""Fetch one pull or merge request, or the current local branch (read only), into a run folder."""
 import argparse
 import json
 import re
 from pathlib import Path
 
-from common import DIFF, SECRET_PATHS, GitLab, data_dir, fail, git, parse_diff, repo_root
+from common import DIFF, SECRET_PATHS, GitHub, data_dir, fail, git, parse_diff, remote, repo_root
 
 COMPANIONS = {
     "swift-concurrency": r"\bTask\b|\bawait\b|\bactor\b|@MainActor|Sendable|DispatchQueue",
@@ -17,8 +17,59 @@ COMPANIONS = {
 }
 
 
+THREADS_QUERY = """query($owner:String!,$name:String!,$number:Int!,$cursor:String){
+repository(owner:$owner,name:$name){pullRequest(number:$number){reviewThreads(first:100,after:$cursor){
+pageInfo{hasNextPage endCursor}
+nodes{isResolved path line originalLine diffSide comments(first:100){nodes{author{login} body}}}}}}}"""
+
+
+def github_thread(node):
+    old = node["diffSide"] == "LEFT"
+    return {"file": node["path"], "line": None if old else node["line"],
+            "old_line": node["line"] if old else None, "resolved": node["isResolved"],
+            "notes": [{"by": (n["author"] or {}).get("login"), "body": n["body"]} for n in node["comments"]["nodes"]]}
+
+
+def github_threads(github, number):
+    owner, name = github.path.split("/", 1)
+    threads, cursor = [], None
+    while True:
+        body = {"query": THREADS_QUERY,
+                "variables": {"owner": owner, "name": name, "number": int(number), "cursor": cursor}}
+        page = github.call("graphql", "POST", body)["data"]["repository"]["pullRequest"]["reviewThreads"]
+        threads += [github_thread(node) for node in page["nodes"]]
+        if not page["pageInfo"]["hasNextPage"]:
+            break
+        cursor = page["pageInfo"]["endCursor"]
+    for comment in github.pages(f"{github.project}/issues/{number}/comments"):
+        threads.append({"file": None, "line": None, "old_line": None, "resolved": None,
+                        "notes": [{"by": comment["user"]["login"], "body": comment["body"]}]})
+    return threads
+
+
+def pull_request_source(github, repo, number, before):
+    if before:
+        fail("--before (replay) works with GitLab merge requests only")
+    pr = github.call(f"{github.project}/pulls/{number}")
+    head, tip = pr["head"]["sha"], pr["base"]["sha"]
+    # GitHub shows the change from the merge base, not from the tip of the target branch.
+    base = github.call(f"{github.project}/compare/{tip}...{head}?per_page=1")["merge_base_commit"]["sha"]
+    git(repo, "fetch", "--quiet", "--no-tags", "origin", f"refs/pull/{number}/head", pr["base"]["ref"], check=False)
+    for sha in (base, head):
+        if git(repo, "cat-file", "-e", f"{sha}^{{commit}}", check=False).returncode != 0:
+            git(repo, "fetch", "--quiet", "--no-tags", "origin", sha)
+
+    meta = {"iid": int(number), "local": False, "title": pr["title"], "description": pr.get("body"),
+            "author": pr["user"]["login"], "source_branch": pr["head"]["ref"], "target_branch": pr["base"]["ref"],
+            "base_sha": base, "start_sha": base, "head_sha": head, "repo": str(repo), "replay": False}
+    summary = f"#{number} by {meta['author']} -> {meta['target_branch']}: {meta['title']}"
+    return meta, github_threads(github, number), Path(number) / head[:10], summary
+
+
 def merge_request_source(repo, iid, before):
-    gitlab = GitLab(repo)
+    gitlab = remote(repo)
+    if isinstance(gitlab, GitHub):
+        return pull_request_source(gitlab, repo, iid, before)
     mr_path = f"{gitlab.project}/merge_requests/{iid}"
     mr = gitlab.call(mr_path)
 
@@ -92,7 +143,7 @@ def local_source(repo, target):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
-    source.add_argument("mr", nargs="?", help="merge request number, with or without !")
+    source.add_argument("mr", nargs="?", help="pull or merge request number")
     source.add_argument("--local", action="store_true", help="review the current branch before it has a merge request")
     parser.add_argument("--base", help="with --local: the branch it will merge into; default: develop, else origin/HEAD")
     parser.add_argument("--repo", default=".")
@@ -105,7 +156,7 @@ def main():
     if args.local:
         meta, threads, folder, summary = local_source(repo, args.base)
     else:
-        meta, threads, folder, summary = merge_request_source(repo, args.mr.lstrip("!"), args.before)
+        meta, threads, folder, summary = merge_request_source(repo, args.mr.lstrip("!#"), args.before)
     base, head = meta["base_sha"], meta["head_sha"]
 
     diff = git(repo, *DIFF, base, head, "--", ".", *SECRET_PATHS).stdout

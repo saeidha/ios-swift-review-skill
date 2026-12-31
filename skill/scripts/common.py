@@ -1,4 +1,4 @@
-"""Shared helpers: git, GitLab (through glab), diff parsing, and the data folder."""
+"""Shared helpers: git, GitHub (through gh), GitLab (through glab), diff parsing, and the data folder."""
 import json
 import os
 import re
@@ -26,23 +26,23 @@ def git(repo, *args, check=True):
     return result
 
 
-class GitLab:
+class Remote:
+    name = ""
+
     def __init__(self, repo):
         url = git(repo, "remote", "get-url", "origin").stdout.strip()
         match = re.match(r"(?:git@|ssh://git@|https?://(?:[^@/]+@)?)([^/:]+)(?::\d+)?[:/](.+?)(?:\.git)?/?$", url)
         if not match:
-            fail(f"cannot read a GitLab host and project from origin: {url}")
-        self.host, path = match.group(1), match.group(2)
-        self.project = "projects/" + urllib.parse.quote(path, safe="")
+            fail(f"cannot read a host and project from origin: {url}")
+        self.host, self.path = match.group(1), match.group(2)
 
-    def call(self, path, method="GET", body=None):
-        command = ["glab", "api", "--method", method, path]
+    def run(self, command, label, body=None, env=None):
         if body is not None:
             command += ["-H", "Content-Type: application/json", "--input", "-"]
-        result = subprocess.run(command, capture_output=True, text=True, env=dict(os.environ, GITLAB_HOST=self.host),
+        result = subprocess.run(command, capture_output=True, text=True, env=env,
                                 input=None if body is None else json.dumps(body))
         if result.returncode != 0:
-            fail(f"GitLab {method} {path}: {(result.stderr or result.stdout).strip()[:400]}")
+            fail(f"{self.name} {label}: {(result.stderr or result.stdout).strip()[:400]}")
         return json.loads(result.stdout) if result.stdout.strip() else None
 
     def pages(self, path):
@@ -53,6 +53,34 @@ class GitLab:
                 return items
             items += chunk
             page += 1
+
+
+class GitLab(Remote):
+    name = "GitLab"
+
+    def __init__(self, repo):
+        super().__init__(repo)
+        self.project = "projects/" + urllib.parse.quote(self.path, safe="")
+
+    def call(self, path, method="GET", body=None):
+        return self.run(["glab", "api", "--method", method, path], f"{method} {path}", body,
+                        dict(os.environ, GITLAB_HOST=self.host))
+
+
+class GitHub(Remote):
+    name = "GitHub"
+
+    def __init__(self, repo):
+        super().__init__(repo)
+        self.project = f"repos/{self.path}"
+
+    def call(self, path, method="GET", body=None):
+        return self.run(["gh", "api", "--hostname", self.host, "--method", method, path], f"{method} {path}", body)
+
+
+def remote(repo):
+    host = Remote(repo).host
+    return GitHub(repo) if host == "github.com" or host.startswith("github.") else GitLab(repo)
 
 
 def repo_root(start="."):

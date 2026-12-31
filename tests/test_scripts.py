@@ -9,6 +9,7 @@ sys.dont_write_bytecode = True
 SCRIPTS = Path(__file__).resolve().parent.parent / "skill" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
+import collect  # noqa: E402
 import common  # noqa: E402
 import draft_notes  # noqa: E402
 import moved
@@ -249,6 +250,25 @@ class VoiceLint(unittest.TestCase):
             self.assertEqual(self.problems(body), ["#1: formal wording"], body)
 
 
+class Hosts(Repo):
+
+    def test_origin_picks_github_or_gitlab(self):
+        self.git("remote", "add", "origin", "git@github.com:o/r.git")
+        self.assertEqual((type(common.remote(self.root)), common.remote(self.root).project), (common.GitHub, "repos/o/r"))
+
+        self.git("remote", "set-url", "origin", "https://git.example.com/group/sub/r.git")
+        self.assertEqual((type(common.remote(self.root)), common.remote(self.root).project),
+                         (common.GitLab, "projects/group%2Fsub%2Fr"))
+
+    def test_github_thread_on_a_removed_line_has_only_the_old_line(self):
+        node = {"diffSide": "LEFT", "path": "a", "line": 9, "isResolved": False,
+                "comments": {"nodes": [{"author": None, "body": "x"}]}}
+
+        thread = collect.github_thread(node)
+
+        self.assertEqual((thread["line"], thread["old_line"], thread["notes"]), (None, 9, [{"by": None, "body": "x"}]))
+
+
 class Drafts(unittest.TestCase):
     META = {"base_sha": "b", "start_sha": "s", "head_sha": "h"}
     INFO = {"old_path": "a", "lines": {4: (None, "")}, "removed": {9: ""}}
@@ -267,6 +287,12 @@ class Drafts(unittest.TestCase):
 
         self.assertEqual(position["old_line"], 9)
         self.assertNotIn("new_line", position)
+
+    def test_github_comment_takes_the_side_of_its_line(self):
+        comments = [draft_notes.github_comment({"note": "x", "position": self.position("a", line, side)})
+                    for line, side in ((4, None), (9, "old"))]
+
+        self.assertEqual([(c["line"], c["side"]) for c in comments], [(4, "RIGHT"), (9, "LEFT")])
 
     def test_sync_marks_what_the_skill_drafted(self):
         drafted = [{"mr": 1, "file": "a", "line": 4, "old_line": None, "body": "x"}]

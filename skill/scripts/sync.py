@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch your own MR comments (read only) into the private data folder."""
+"""Fetch your own GitLab MR comments (read only) into the private data folder."""
 import argparse
 import datetime
 import json

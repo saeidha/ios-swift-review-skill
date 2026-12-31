@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Turn chosen findings into GitLab draft notes. Dry run unless --create <code> is given. Never publishes."""
+"""Turn chosen findings into GitLab draft notes or one pending GitHub review. Dry run unless --create <code> is given. Never publishes."""
 import argparse
 import hashlib
 import json
 from pathlib import Path
 
-from common import GitLab, diff_has_line, drafted_log, fail, line_place, load, parse_diff
+from common import GitHub, diff_has_line, drafted_log, fail, line_place, load, parse_diff, remote
 
 
 def comment_position(meta, info, finding):
@@ -30,6 +30,25 @@ def shown_line(position):
     return f"{path}:{new_line}" if new_line else f"{path}:{old_line} (removed line)"
 
 
+def github_comment(note):
+    path, new_line, old_line = line_place(note["position"])
+    return {"path": path, "body": note["note"], "line": new_line or old_line, "side": "RIGHT" if new_line else "LEFT"}
+
+
+def create_review(github, meta, notes):
+    pr_path = f"{github.project}/pulls/{meta['iid']}"
+    if github.call(pr_path)["head"]["sha"] != meta["head_sha"]:
+        fail("the PR changed since it was reviewed; collect it again")
+    if any(review["state"] == "PENDING" for review in github.pages(f"{pr_path}/reviews")):
+        fail("you already have a pending review on this PR; submit or delete it first")
+    # A review created without an event stays pending: only its author sees it.
+    github.call(f"{pr_path}/reviews", method="POST",
+                body={"commit_id": meta["head_sha"], "comments": [github_comment(note) for note in notes]})
+    for note in notes:
+        record_draft(meta["iid"], note)
+    print(f"Created a pending review with {len(notes)} comments on #{meta['iid']}. Submit it on GitHub.")
+
+
 def record_draft(iid, note):
     path, new_line, old_line = line_place(note["position"])
     with drafted_log().open("a") as log:
@@ -47,7 +66,7 @@ def main():
     run = Path(args.run)
     meta = load(run, "meta.json")
     if meta.get("local"):
-        fail("this is a review of your own branch; there is no merge request to draft on")
+        fail("this is a review of your own branch; there is no request to draft on")
     if meta.get("replay"):
         fail("this is a replay run; it cannot be posted")
     findings = {f["id"]: f for f in load(run, "findings.json")}
@@ -70,7 +89,10 @@ def main():
     if args.create != code:
         fail("the code does not match this text; run the dry run again and confirm it")
 
-    gitlab = GitLab(meta["repo"])
+    gitlab = remote(meta["repo"])
+    if isinstance(gitlab, GitHub):
+        create_review(gitlab, meta, notes)
+        return
     mr_path = f"{gitlab.project}/merge_requests/{meta['iid']}"
     if gitlab.call(mr_path)["diff_refs"]["head_sha"] != meta["head_sha"]:
         fail("the MR changed since it was reviewed; collect it again")
