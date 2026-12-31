@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.16.0 - 2026-12-31
+
+- The behaviour finder asks what happens to a request in flight when the user or mode changes (logout, expiry, account switch, a private mode).
+- `blocker`, `normal` and `optional` are now defined, and the verifier sets the severity of what it confirms.
+- A review with several agents lists what breaks nothing at run time in `maintainability`, apart from `findings`.
+
 ## 0.15.0 - 2026-12-30
 
 - A change can be explained with an `archify` diagram, with at least 10 parts explained in Persian. `rtl.py` writes a right-to-left copy of the page.

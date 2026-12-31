@@ -2,7 +2,7 @@
 name: ios-swift-review
 description: Reviews an iOS / Swift change the way Saeid does, either a colleague's merge request (comments in Saeid's own short Persian-English voice) or the user's own branch before it is merged (a findings list). Use when the user says "ریویو !123", "review MR 123", "review this merge request", "کامنت ریویو بنویس", "کارم رو قبل از مرج ریویو کن", "برنچ خودم رو ریویو کن", "review my branch before merge", or asks to check a review finding to replay an old review, or to explain a change with a diagram ("دیاگرام !123 رو بکش", "این MR رو توضیح بده"). Not for writing the MR description or opening the MR, and not for a guide document that explains an MR.
 metadata:
-  version: "0.15.0"
+  version: "0.16.0"
 ---
 
 # iOS Swift Review
@@ -63,6 +63,7 @@ With a Workflow tool, steps 3, 4, and 6 run as parallel agents. Without one, do 
 3. Run the Workflow tool with `scriptPath` set to the `review.js` that `plan.py` wrote; it needs no `args`. If the tool refuses the path, copy the file to the scratchpad and run the copy. Use the models the script names.
 4. Continue with the result:
    - `confirmed` findings are findings. So are `finder-only` ones: rules that no second agent checked.
+   - `maintainability` holds verified points that break nothing at run time. In an MR they are optional comments under the limits of step 7; on your own branch list them after the findings, one line each.
    - `preexisting` findings are on the target branch too. In an MR they go to your private notes (step 7); on your own branch list them under their own heading.
    - `changes` lists behaviour that differs on purpose. Show it as its own short list: the author may need to put it in the description or tell another team.
    - `style` holds rules 20 to 27 by rule. In an MR write at most one comment per file from it; on your own branch one line per rule with its places.
@@ -77,6 +78,8 @@ With a Workflow tool, steps 3, 4, and 6 run as parallel agents. Without one, do 
 Read the diff, then the callers, types, and protocols it touches. Use the strongest model available. For a diff over about 1500 added lines, split it by feature folder and say what it will cost before starting.
 
 **Removed behaviour.** Where the diff deletes or replaces code, read the old version with `git show <base_sha>:<path>` (`base_sha` is in `meta.json`). List what it did: branches, defaults, empty, zero, or one item, permission denied, failure midway, callback thread. Trace each to the new code. A behaviour with no equivalent is a finding under rule 4, unless the MR description says it was dropped on purpose. Done when every listed behaviour has a new location or a finding.
+
+**Identity and mode changes.** Where the diff sends, retries, caches or stores something for a user or a mode (token, session, login, guest or private mode, selected account), ask what happens when a request already in flight answers, fails or is retried after that identity or mode has changed, and whether every request path honours the current mode.
 
 **Code graph.** If `graphify-out/graph.json` exists in the app's repository, use `graphify explain "<Type>"` and `graphify path "<A>" "<B>"` to find callers and dependencies. The graph may be older than the change, so confirm every answer in the code. Do not build or update a graph unless the user asks: it writes into their working tree.
 
@@ -106,7 +109,7 @@ A cheaper model is enough, except for "unused" and "we already have this", which
 [{"id": 1, "file": "path/File.swift", "line": 42, "rule": 7, "severity": "normal", "body": "گارد رو ببریم اول تابع\nالان ویو اد میشه بعد return میکنیم", "why": "private note for the user: scenario and evidence"}]
 ```
 
-`severity` is `blocker`, `normal`, or `optional`. `line` is a line of the new file; for a finding on a removed line, give the old line number and add `"side": "old"`. Then run `python3 "$SKILL_DIR/scripts/voice_lint.py" <run-folder>` and fix what it reports.
+`severity` is `blocker`, `normal`, or `optional`, as [references/verify.md](references/verify.md) defines them. `line` is a line of the new file; for a finding on a removed line, give the old line number and add `"side": "old"`. Then run `python3 "$SKILL_DIR/scripts/voice_lint.py" <run-folder>` and fix what it reports.
 
 ### 8. Show
 
@@ -134,7 +137,7 @@ It compares the commits of the current branch with the target branch. It needs n
 Run steps 2 to 6 as above, with these differences:
 
 - **Verify with a fresh subagent.** This session may have written the code. If no subagent can be started, say that the check was not independent.
-- **No voice, no `voice_lint.py`, no draft notes, no comment limit.** List every verified finding, most serious first: location, what breaks and when, and the fix in a sentence. Persian, technical terms in English.
+- **No voice, no `voice_lint.py`, no draft notes, no comment limit.** List every verified finding, most serious first: location, what breaks and when, and the fix in a sentence. `optional` ones go after the others under their own heading, one line each. Persian, technical terms in English.
 - **[references/extra-checks.md](references/extra-checks.md) are findings here**, listed after the others, because the author can still act on them.
 - Say what was not reviewed or not run (build, tests, device).
 

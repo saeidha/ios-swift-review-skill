@@ -21,4 +21,12 @@ Outcome:
 - No firm evidence either way: ask it as a question.
 - Confirmed with a concrete scenario: keep it, with the location and the scenario in `why`.
 
-A verifier gets only the claim and the location, plus `base_sha` for a claim about old behaviour. It answers: `confirmed`, `refuted`, or `unsure`, plus the lines that decide it.
+## Severity
+
+Set it from what the code does, not from how the claim sounds.
+
+- `blocker`: a crash, lost or corrupted data, a lost or wrong session, an identity, token or privacy leak, or a main feature that stops working.
+- `normal`: any other wrong behaviour that a user or a server can see, rare paths included.
+- `optional`: the app does nothing wrong at run time (readability, structure, naming, testability, unused code).
+
+A verifier gets only the claim and the location, plus `base_sha` for a claim about old behaviour. It answers: `confirmed`, `refuted`, or `unsure`, plus the severity and the lines that decide it.

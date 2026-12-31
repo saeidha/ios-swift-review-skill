@@ -70,9 +70,10 @@ const VERDICTS = {
         properties: {
           id: { type: 'string' },
           verdict: { type: 'string', enum: ['confirmed', 'refuted', 'unsure'] },
+          severity: { type: 'string', enum: ['blocker', 'normal', 'optional'], description: 'judged from what the code does, if the claim holds' },
           deciding_lines: { type: 'string' },
         },
-        required: ['id', 'verdict', 'deciding_lines'],
+        required: ['id', 'verdict', 'severity', 'deciding_lines'],
       },
     },
   },
@@ -103,8 +104,14 @@ const movedCode = (part) => part.moved
   ? `\n${part.moved} lists functions that moved to another file and changed on the way, with the lines that differ. A script compared them, so do not rely on your own reading of the patch for them. Account for every difference there: a finding, an entry in "changes", or nothing when it cannot change behaviour. A function that was renamed and rewritten, or split, may be missing from the list.`
   : ''
 
+// Without a definition, crashes and leaked identities came back as "normal".
+const SEVERITY = `"blocker": a crash, lost or corrupted data, a lost or wrong session, an identity, token or privacy leak, or a main feature that stops working. "normal": any other wrong behaviour that a user or a server can see, rare paths included. "optional": the app does nothing wrong at run time (readability, structure, naming, testability, unused code).`
+
+// Races across logout and account switch were missed until a finder was asked about them by name.
+const CHANGED_IDENTITY = `Identity and mode changes. Where the diff sends, retries, caches or stores something on behalf of a user or a mode (token, session, login, guest or private mode, selected account), ask what happens when a request already in flight answers, fails or is retried after that identity or mode has changed (logout, expiry, account switch, toggle), and whether every request path honours the current mode.`
+
 // Bugs seen by a finder once ended up in "notes", where nothing checks them and nobody counts them.
-const REPORT = `A finding is anything with a concrete scenario in which the app does the wrong thing. It stays a finding when the base commit already does the same (set "preexisting"), when it holds only if a server or a framework behaves in a certain way (name that assumption in "claim"), when it shows only together with code outside your part, and when it follows from a change made on purpose (list that change in "changes" as well). "notes" is for what has no such scenario: do not put a bug there because you doubt it matters or is yours to report, a checker and the author decide that. Problems outside the rules are welcome if they have a scenario; give them rule 4. "claim" is what a checker will see together with the location and nothing else, so it must stand alone. Report every finding that holds, and do not pad: an empty list is a valid result.`
+const REPORT = `A finding is anything with a concrete scenario in which the app does the wrong thing. It stays a finding when the base commit already does the same (set "preexisting"), when it holds only if a server or a framework behaves in a certain way (name that assumption in "claim"), when it shows only together with code outside your part, and when it follows from a change made on purpose (list that change in "changes" as well). "notes" is for what has no such scenario: do not put a bug there because you doubt it matters or is yours to report, a checker and the author decide that. Problems outside the rules are welcome if they have a scenario; give them rule 4. "severity" is ${SEVERITY} "claim" is what a checker will see together with the location and nothing else, so it must stand alone. Report every finding that holds, and do not pad: an empty list is a valid result.`
 
 const behaviourPrompt = (part) => `${COMMON}
 ${openSkills(part.companions)}
@@ -117,6 +124,7 @@ ${P.description}
 </description>
 ${REMOVED_BEHAVIOUR}${movedCode(part)}
 Then apply rules 1 to 11 and 29. Read the callers, types and protocols the diff touches.
+${CHANGED_IDENTITY}
 ${REPORT}`
 
 const cleanupRules = (part) => `${openSkills(part.style_companions)}
@@ -140,6 +148,7 @@ ${cleanupRules(part)}`
 const verifyPrompt = (claims) => `${COMMON}
 Read ${P.skill_dir}/references/verify.md. Try to prove each claim below wrong by reading the code; a claim about old behaviour is checked at the base commit too. You are given only the claim and the location.
 Answer every id: "confirmed" when you found the scenario in the code yourself, "refuted" when the code disproves it, "unsure" when neither is firm. "deciding_lines" names the file and lines that decide it.
+Also set "severity" for every id, from what you read and not from how the claim sounds: ${SEVERITY}
 CLAIMS:
 ${JSON.stringify(claims, null, 1)}`
 
@@ -185,7 +194,10 @@ async function verify(found) {
   const findings = found.findings.map((f) => {
     if (!needsVerifier(f)) return { ...f, status: 'finder-only' }
     const v = verdicts.get(f.id)
-    return v ? { ...f, status: v.verdict, deciding_lines: v.deciding_lines } : { ...f, status: 'unverified' }
+    if (!v) return { ...f, status: 'unverified' }
+    // The verifier has read the code around the claim, so its severity replaces the finder's.
+    const severity = v.verdict === 'confirmed' ? severityOf({ ...f, severity: v.severity }) : f.severity
+    return { ...f, severity, status: v.verdict, deciding_lines: v.deciding_lines }
   })
   const failed = batches.filter((_, i) => !answers[i]).map((b) => b.label)
   return { ...found, findings, failed: found.failed.concat(failed) }
@@ -204,11 +216,16 @@ const style = [...new Set(standing.filter(isStyle).map((f) => f.rule))].sort((a,
 const failed = results.flatMap((r) => r.failed)
 const lostParts = P.parts.filter((p) => !results.some((r) => r.part.id === p.id)).map((p) => p.id)
 
-log(`${all.length} found, ${all.length - standing.length} refuted, ${kept.length} findings and ${style.length} style rules`)
+// What breaks nothing at run time is listed apart, so it does not bury the bugs.
+const bugs = kept.filter((f) => f.severity !== 'optional')
+const maintainability = kept.filter((f) => f.severity === 'optional')
+
+log(`${all.length} found, ${all.length - standing.length} refuted, ${bugs.length} findings, ${maintainability.length} maintainability and ${style.length} style rules`)
 if (failed.length || lostParts.length) log(`NOT reviewed: failed agents ${failed.join(', ')}; lost parts ${lostParts.join(', ')}`)
 
 return {
-  findings: kept,
+  findings: bugs,
+  maintainability,
   style,
   refuted: all.filter((f) => f.status === 'refuted').map(({ id, file, line, claim, deciding_lines }) => ({ id, file, line, claim, deciding_lines })),
   changes: results.flatMap((r) => r.changes),
