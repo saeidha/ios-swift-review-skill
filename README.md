@@ -127,6 +127,23 @@ The script also installs:
 
 The companion skills are other people's projects and follow their default branch.
 
+### OpenCode
+
+There is no separate step. OpenCode also reads the Claude Code skills folder, so after `install.sh` it finds `ios-swift-review` and `ios-swift-style` in `~/.claude/skills`. Start a new OpenCode session.
+
+- OpenCode gives the model each skill's name and description, and the model loads the skill with the `skill` tool when a request matches, for example "review my branch before merge".
+- Setting `OPENCODE_DISABLE_CLAUDE_CODE` or `OPENCODE_DISABLE_CLAUDE_CODE_SKILLS` turns this off.
+- Companion skills installed as Claude Code plugins are not in `~/.claude/skills`, so OpenCode does not get them from there.
+- The [modes](#modes) need a Workflow tool. Without one, the review steps run one after another.
+
+To make the model load the style skill before it touches Swift code, add this to `~/.config/opencode/AGENTS.md`:
+
+```markdown
+## Swift work
+
+Before you review, write or edit any .swift or .strings file, first load the skill `ios-swift-style` with the skill tool and follow it.
+```
+
 ## Use
 
 Run these in the app's repository. The host is read from `origin`.
